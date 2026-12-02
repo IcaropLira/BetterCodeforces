@@ -310,7 +310,7 @@
     update(s, t) {
       settings = s;
       T = t;
-      if (!PATH.test(location.pathname)) return;
+      if (!s.__ready || !PATH.test(location.pathname)) return;
       if (!ui) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
         else mount();

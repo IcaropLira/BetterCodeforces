@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
-const INCLUDE = ['background.js', 'content', 'popup', 'shared', 'icons', '_locales', 'LICENSE'];
+const INCLUDE = ['background.js', 'content', 'popup', 'shared', 'icons', 'fonts', '_locales', 'LICENSE'];
 const base = JSON.parse(readFileSync(join(root, 'manifest.base.json'), 'utf8'));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 

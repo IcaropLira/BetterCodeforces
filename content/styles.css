@@ -1,0 +1,414 @@
+/* ==========================================================================
+   Hiraku Codeforces — interfaces (estrutura visual)
+   html[data-cfm-style="…"] troca raios, bordas, sombras, densidade e efeitos.
+   As cores vêm da paleta (shared/palettes.js); a fonte, da escolha do usuário.
+   "hiraku" é o padrão do theme.css e não precisa de nada aqui.
+   ========================================================================== */
+
+/* Elementos que funcionam como "cartão" em todas as interfaces */
+/* (mantido em sincronia à mão: header, caixas, tabelas, enunciado e as barras da extensão) */
+
+/* --------------------------------------------------------------------------
+   Codeforces original — no claro o content script desliga o visual (fica 100%
+   original); no escuro, só cor: sem cartões, sombras, brilho ou arredondados.
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="original"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: none;
+  --cfm-bg-image: none;
+
+  & .problem-statement {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    line-height: 1.5;
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .header .title { font-size: 1.6em; }
+  & :is(.roundbox, .datatable, #header, .menu-box) { box-shadow: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Clássico refinado — densidade e fontes do original, acabamento limpo
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="classic"]:not([data-cfm="off"]) {
+  --cfm-radius: 4px;
+  --cfm-radius-sm: 3px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 3px;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  --cfm-bg-image: none;
+
+  & .problem-statement {
+    padding: 18px 22px 22px;
+    line-height: 1.55;
+  }
+  & .problem-statement .header .title { font-size: 1.5em; }
+  & :is(.roundbox, #sidebar .roundbox) { margin-bottom: 1em; }
+  & .roundbox .caption { font-weight: 700; }
+}
+html[data-cfm-style="classic"][data-cfm-theme="dark"]:not([data-cfm="off"]) {
+  --shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Compacto — mais informação por tela
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="compact"]:not([data-cfm="off"]) {
+  --cfm-radius: 8px;
+  --cfm-radius-sm: 6px;
+  --cfm-radius-xs: 4px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+  & .problem-statement {
+    padding: 16px 20px 20px;
+    line-height: 1.5;
+  }
+  & .problem-statement .header { margin-bottom: 14px; padding-bottom: 12px; }
+  & .problem-statement p { margin-bottom: 0.7em; }
+  & #sidebar .roundbox { margin-bottom: 10px; }
+  & :is(.datatable, .problems, .status-frame-datatable, table.standings) :is(td, th) {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+  & .cfm-an-body,
+  & .cfm-an-grid { gap: 10px; }
+  & :is(.cfm-an-card, .cfm-an-kpi) { padding: 10px 12px; }
+  & .cfm-an-kpi b { font-size: 20px; }
+}
+
+/* --------------------------------------------------------------------------
+   Minimalista — sem bordas, respiro, hierarquia discreta
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="minimal"]:not([data-cfm="off"]) {
+  --cfm-radius: 10px;
+  --cfm-radius-sm: 8px;
+  --cfm-radius-xs: 5px;
+  --cfm-bg-image: none;
+  --shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: transparent !important;
+  }
+  & .roundbox .caption,
+  & .roundbox .titled {
+    background: transparent !important;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  & .problem-statement {
+    padding: 36px clamp(20px, 5vw, 56px) 40px;
+    line-height: 1.8;
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .section-title { font-weight: 600; letter-spacing: -0.01em; }
+}
+
+/* --------------------------------------------------------------------------
+   Suave — redondo, pílulas, pastel
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="soft"]:not([data-cfm="off"]) {
+  --cfm-radius: 22px;
+  --cfm-radius-sm: 14px;
+  --cfm-radius-xs: 10px;
+  --shadow: 0 2px 6px color-mix(in srgb, var(--cfm-accent) 10%, transparent), 0 14px 34px color-mix(in srgb, var(--cfm-accent) 8%, transparent);
+
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+    border-radius: 999px !important;
+  }
+  & .problem-statement { padding: 32px clamp(20px, 4.5vw, 48px) 36px; }
+}
+
+/* --------------------------------------------------------------------------
+   Vidro — painéis translúcidos sobre gradiente desfocado
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="glass"]:not([data-cfm="off"]) {
+  --cfm-radius: 18px;
+  --cfm-radius-sm: 12px;
+  --cfm-radius-xs: 8px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --cfm-bg-image:
+    radial-gradient(1000px 600px at 10% 0%, color-mix(in srgb, var(--cfm-accent) 26%, transparent), transparent),
+    radial-gradient(900px 700px at 95% 20%, color-mix(in srgb, var(--cfm-glow-2) 28%, transparent), transparent),
+    radial-gradient(900px 600px at 50% 100%, color-mix(in srgb, var(--cfm-accent) 14%, transparent), transparent);
+
+  & body { background-attachment: fixed !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    background-color: color-mix(in srgb, var(--surface) 66%, transparent) !important;
+    border-color: color-mix(in srgb, var(--text) 12%, transparent) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+  }
+  & .roundbox .caption,
+  & .roundbox .titled { background: color-mix(in srgb, var(--surface-2) 55%, transparent) !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Terminal — monoespaçada, cantos retos, títulos de prompt
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="terminal"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image: none;
+
+  & body { letter-spacing: -0.01em; }
+  & .roundbox .caption,
+  & .roundbox .titled {
+    background: transparent !important;
+    color: var(--cfm-accent) !important;
+    text-transform: lowercase;
+  }
+  & .roundbox .caption::before { content: "$ "; opacity: 0.7; }
+  & .problem-statement .header .title::before {
+    content: "~/codeforces $ cat ";
+    color: var(--cfm-accent);
+    font-weight: 400;
+    font-size: 0.6em;
+    vertical-align: middle;
+  }
+  & .problem-statement .section-title::before {
+    content: "##";
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--cfm-accent);
+  }
+  & a:not([class*="user-"]):not([class*="rated-user"]):hover { text-decoration-style: dotted; }
+  & .cfm-an-head h2::after,
+  & .problem-statement .header .title::after {
+    content: "_";
+    margin-left: 0.1em;
+    color: var(--cfm-accent);
+    animation: cfm-caret 1.1s steps(1) infinite;
+  }
+}
+@keyframes cfm-caret { 50% { opacity: 0; } }
+
+/* --------------------------------------------------------------------------
+   Retrô CRT — fósforo, scanlines, cantos duros
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="retro"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --cfm-bw: 2px;
+  --cfm-bg-image: none;
+  --shadow: 4px 4px 0 color-mix(in srgb, var(--cfm-accent) 30%, transparent);
+
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .problem-statement .section-title,
+  & .cfm-an-card h3 {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  & .problem-statement .section-title::before { border-radius: 0; }
+}
+html[data-cfm-style="retro"][data-cfm-theme="dark"]:not([data-cfm="off"]) {
+  & body { text-shadow: 0 0 3px color-mix(in srgb, var(--text) 35%, transparent); }
+  /* scanlines discretas por cima de tudo (sem capturar o mouse) */
+  & body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 3px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Windows 95 — janelas em relevo, barras de título azuis
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="win95"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --cfm-bw: 2px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  --w95-hi: #ffffff;
+  --w95-lo: #404040;
+  --w95-mid: #808080;
+
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border: 2px solid !important;
+    border-color: var(--w95-hi) var(--w95-lo) var(--w95-lo) var(--w95-hi) !important;
+    box-shadow: inset -1px -1px 0 var(--w95-mid), inset 1px 1px 0 color-mix(in srgb, var(--w95-hi) 70%, var(--surface)) !important;
+  }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card > header {
+    background: linear-gradient(90deg, #000080, #1084d0) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    padding: 3px 6px !important;
+  }
+  & .roundbox .caption a,
+  & .cfm-an-card > header h3 { color: #ffffff !important; }
+  & .cfm-an-card > header { margin: -14px -16px 10px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border: 2px solid !important;
+    border-color: var(--w95-hi) var(--w95-lo) var(--w95-lo) var(--w95-hi) !important;
+    border-radius: 0 !important;
+    box-shadow: inset -1px -1px 0 var(--w95-mid) !important;
+  }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn):active {
+    border-color: var(--w95-lo) var(--w95-hi) var(--w95-hi) var(--w95-lo) !important;
+  }
+  & :is(input[type="text"], input[type="search"], input[type="password"], input:not([type]), select, textarea) {
+    border: 2px solid !important;
+    border-color: var(--w95-lo) var(--w95-hi) var(--w95-hi) var(--w95-lo) !important;
+    border-radius: 0 !important;
+  }
+  & .problem-statement .section-title::before { display: none; }
+}
+html[data-cfm-style="win95"][data-cfm-theme="dark"]:not([data-cfm="off"]) {
+  --w95-hi: #7a7a7a;
+  --w95-lo: #050505;
+  --w95-mid: #262626;
+}
+
+/* --------------------------------------------------------------------------
+   Brutalista — bordas grossas, sombras duras, tipografia pesada
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="brutalist"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --cfm-bw: 3px;
+  --border: var(--text) !important;
+  --shadow: 6px 6px 0 var(--text);
+  --cfm-bg-image: none;
+
+  & :is(h1, h2, h3, .problem-statement .header .title, .roundbox .caption, .cfm-an-card h3) {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+  }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn) {
+    border: 3px solid var(--text) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 3px 0 var(--text) !important;
+    font-weight: 800 !important;
+  }
+  & :is(button, input[type="submit"], .cfm-btn):hover { transform: translate(-1px, -1px); }
+  & .problem-statement .section-title::before { width: 10px; border-radius: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Suíço / editorial — fios no lugar de caixas, tipografia em primeiro lugar
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="swiss"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image: none;
+
+  & :is(.roundbox, .datatable, .problem-statement, .cfm-an-card, .cfm-an-kpi, .cfm-sb) {
+    border-width: 2px 0 0 !important;
+    border-color: var(--text) !important;
+    background: transparent !important;
+  }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card h3,
+  & .cfm-an-kpi-l {
+    background: transparent !important;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 11px !important;
+    font-weight: 700;
+  }
+  & .problem-statement { padding: 22px 0 28px; }
+  & .problem-statement .header .title {
+    font-size: 2.4em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .section-title {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8em;
+    border-top: 1px solid var(--text);
+    padding-top: 0.6em;
+  }
+  & .cfm-an-kpi b { font-size: 34px; letter-spacing: -0.03em; }
+}
+
+/* --------------------------------------------------------------------------
+   Acadêmico — papel, serifa, tabelas com fios (booktabs)
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="academic"]:not([data-cfm="off"]) {
+  --cfm-radius: 2px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: 0 1px 3px rgba(60, 40, 10, 0.08);
+  --cfm-bg-image: none;
+
+  & .problem-statement {
+    line-height: 1.75;
+    hyphens: auto;
+    padding: 34px clamp(22px, 5vw, 60px) 40px;
+  }
+  & .problem-statement .header .title { font-variant: small-caps; letter-spacing: 0.02em; }
+  & .problem-statement .section-title { font-variant: small-caps; letter-spacing: 0.04em; }
+  & .problem-statement .section-title::before { display: none; }
+  & .roundbox .caption { font-variant: small-caps; letter-spacing: 0.03em; }
+  & :is(.datatable, table.cfm-an-table) table,
+  & table.cfm-an-table {
+    border-top: 2px solid var(--text) !important;
+    border-bottom: 2px solid var(--text) !important;
+  }
+  & :is(.datatable, .cfm-an-tablewrap) th { border-bottom: 1px solid var(--text) !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Cyberpunk — contornos neon, títulos de HUD
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="cyberpunk"]:not([data-cfm="off"]) {
+  --cfm-radius: 2px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: 0 0 0 1px color-mix(in srgb, var(--cfm-accent) 30%, transparent), 0 0 22px color-mix(in srgb, var(--cfm-accent) 16%, transparent);
+
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: color-mix(in srgb, var(--cfm-accent) 50%, var(--border)) !important;
+  }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .problem-statement .section-title,
+  & .cfm-an-card h3 {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  & .problem-statement .header .title {
+    text-shadow: 0 0 12px color-mix(in srgb, var(--cfm-accent) 55%, transparent);
+  }
+}
+
+/* Movimento reduzido: nada piscando */
+@media (prefers-reduced-motion: reduce) {
+  html[data-cfm-style="terminal"] :is(.cfm-an-head h2, .problem-statement .header .title)::after { animation: none; }
+}

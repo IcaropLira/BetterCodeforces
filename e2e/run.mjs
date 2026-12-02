@@ -252,8 +252,24 @@ async function analytics(scheme) {
     }));
     if (shots) await page.screenshot({ path: join(root, `e2e-analytics-${scheme}.png`), fullPage: true });
 
+    // abas novas: habilidades, contests, atividade
+    out.tabs = {};
+    for (const [i, name] of [[2, 'skills'], [3, 'contests'], [4, 'activity']]) {
+      await page.click(`.cfm-an-tabs button:nth-child(${i})`);
+      await page.waitForFunction((n) => document.querySelector(`.cfm-an-tabs button:nth-child(${n})`)?.classList.contains('on') && document.querySelector('.cfm-an-body .cfm-an-card'), i);
+      out.tabs[name] = await page.evaluate(() => ({
+        cards: Array.from(document.querySelectorAll('.cfm-an-card h3')).map((n) => n.textContent),
+        radar: !!document.querySelector('svg.cfm-an-radar .cfm-an-radar-area'),
+        tables: document.querySelectorAll('table.cfm-an-tbl tbody tr').length,
+        deltas: document.querySelectorAll('svg .cfm-an-pos, svg .cfm-an-neg').length,
+        exportBtns: document.querySelectorAll('.cfm-an-head .cfm-an-xbtn').length,
+        svgs: document.querySelectorAll('.cfm-an svg.cfm-an-svg').length,
+      }));
+      if (shots) await page.screenshot({ path: join(root, `e2e-analytics-${name}-${scheme}.png`), fullPage: true });
+    }
+
     // amigos
-    await page.click('.cfm-an-tabs button:nth-child(2)');
+    await page.click('.cfm-an-tabs button:nth-child(5)');
     await page.waitForFunction((n) => document.querySelectorAll('table.cfm-an-table tbody tr').length === n
       && !document.querySelector('table.cfm-an-table .cfm-an-spin'), mock.FRIENDS.length + 1, { timeout: 90000 });
     out.friends = await page.evaluate(() => ({
@@ -272,7 +288,7 @@ async function analytics(scheme) {
     out.sorted = await page.evaluate(() => Array.from(document.querySelectorAll('table.cfm-an-table tbody tr')).map((tr) => Number(tr.children[2].textContent) || 0));
 
     // instituição
-    await page.click('.cfm-an-tabs button:nth-child(3)');
+    await page.click('.cfm-an-tabs button:nth-child(6)');
     await page.waitForFunction(() => document.querySelectorAll('table.cfm-an-table tbody tr').length >= 4
       && !document.querySelector('table.cfm-an-table .cfm-an-spin'), null, { timeout: 90000 });
     out.org = await page.evaluate(() => ({
@@ -419,7 +435,8 @@ try {
     check('heatmap: voltar para "Cores do Codeforces" restaura o original', () => assert.equal(a.restored, a.before));
     check('analytics: números, gráficos e o total de resolvidos certo', () => {
       assert.equal(a.overview.solved.replace(/\D/g, ''), String(expected.solved));
-      assert.ok(a.overview.svgs >= 4, `${a.overview.svgs} gráficos`);
+      const svgs = a.overview.svgs + a.tabs.skills.svgs + a.tabs.contests.svgs + a.tabs.activity.svgs;
+      assert.ok(svgs >= 10, `${svgs} gráficos`);
       assert.ok(a.overview.cards.length >= 9, a.overview.cards.join(', '));
     });
     check('analytics: ocupa a página (sidebar e perfil escondidos) e mostra "tentando agora"', () => {
@@ -440,7 +457,20 @@ try {
     check('voltar ao perfil restaura a página', () => assert.ok(a.back));
     check('analytics 0.6: 12 números e os cartões novos (upsolve, contests, ritmo, tags, semana, horas…)', () => {
       assert.equal(a.overview.kpis, 12);
-      assert.ok(a.overview.cards.length >= 17, a.overview.cards.join(', '));
+      const all = [a.overview, a.tabs.skills, a.tabs.contests, a.tabs.activity].reduce((n, t) => n + t.cards.length, 0);
+      assert.ok(all >= 30, `${all} cartões`);
+    });
+    check('analytics 0.7: abas de habilidades (radar), contests (variações) e atividade (tabelas)', () => {
+      assert.ok(a.tabs.skills.radar, 'radar');
+      assert.ok(a.tabs.skills.tables >= 12, `${a.tabs.skills.tables} linhas de habilidades`);
+      assert.ok(a.tabs.contests.deltas > 0, 'barras de variação');
+      assert.ok(a.tabs.activity.tables >= 4, `${a.tabs.activity.tables} linhas`);
+      assert.equal(a.tabs.activity.exportBtns, 2, 'exportar continua nas abas pessoais');
+    });
+    check('exportar pessoa: JSON traz os insights e não a lista crua de envios', () => {
+      assert.ok(a.json.insights && a.json.insights.skills.length === 12);
+      assert.equal(a.json.summary.times, undefined);
+      assert.equal(a.json.summary.attempted, undefined);
     });
     check('exportar pessoa: CSV dos resolvidos (com BOM) e JSON completo', () => {
       assert.match(a.csvName, /^tester-solved-\d{4}-\d{2}-\d{2}\.csv$/);

@@ -23,6 +23,30 @@
     <section>
       <h2 data-i18n="appearance">Appearance</h2>
 
+      <div class="row col">
+        <span class="label" id="interfaceLabel" data-i18n="interface">Interface</span>
+        <div class="styles" id="styles" role="radiogroup" aria-labelledby="interfaceLabel"></div>
+        <p class="hint" id="styleDesc"></p>
+      </div>
+
+      <div class="preview" id="preview" aria-hidden="true">
+        <div class="pv-bar"><span class="pv-logo"></span><span class="pv-nav">PROBLEMSET</span><span class="pv-nav on">CONTESTS</span></div>
+        <div class="pv-card">
+          <div class="pv-cap" id="pvCap">Problem 2132A</div>
+          <div class="pv-body">
+            <p class="pv-title">A. Stair, Peak, or Neither?</p>
+            <p class="pv-text">Given <i>a</i>, <i>b</i>, <i>c</i>, print <span class="pv-link">STAIR</span> or <span class="pv-link">PEAK</span>.</p>
+            <code class="pv-code">1 2 3 → STAIR</code>
+            <div class="pv-row"><span class="pv-ok">Accepted</span><span class="pv-btn">Submit</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label" data-i18n="palette">Colors</span>
+        <select id="palette"></select>
+      </div>
+
       <div class="row">
         <span class="label" data-i18n="theme">Theme</span>
         <div class="seg" id="theme" role="group">
@@ -39,16 +63,26 @@
 
       <div class="row">
         <span class="label" data-i18n="font">Font</span>
-        <select id="font">
-          <option value="system" data-i18n="fontSystem">Sans-serif (system)</option>
-          <option value="serif" data-i18n="fontSerif">Serif (reading)</option>
-          <option value="mono" data-i18n="fontMono">Monospace</option>
-        </select>
+        <select id="font"></select>
+      </div>
+
+      <div class="row">
+        <span class="label" data-i18n="codeFont">Code font</span>
+        <select id="codeFont"></select>
       </div>
 
       <div class="row col">
         <span class="label"><span data-i18n="statementSize">Statement text size</span> <b id="fontSizeVal"></b></span>
         <input id="fontSize" type="range" min="14" max="22" step="1">
+      </div>
+
+      <div class="row look-io">
+        <button type="button" id="copyLook" class="ghost" data-i18n="copyLook">Copy look</button>
+        <button type="button" id="pasteLook" class="ghost" data-i18n="pasteLook">Paste look</button>
+      </div>
+      <div class="row col" id="pasteRow" hidden>
+        <textarea id="pasteBox" rows="3" spellcheck="false" placeholder='{"style":"terminal","palette":"nord"}'></textarea>
+        <button type="button" id="applyLook" class="ghost" data-i18n="applyLook">Apply</button>
       </div>
 
       <div class="row">
@@ -144,6 +178,8 @@
   </main>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/i18n.js"></script>
+  <script src="../shared/palettes.js"></script>
+  <script src="../shared/looks.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

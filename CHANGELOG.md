@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.7.0
+- **Interface styles:** 14 looks for Codeforces, picked in the popup with a live preview — *Codeforces original* (untouched; in dark mode only the colors change), *Refined classic*, *Hiraku (modern)*, *Compact*, *Minimal*, *Soft*, *Glass*, *Terminal*, *Retro CRT*, *Windows 95*, *Brutalist*, *Swiss/editorial*, *Academic* and *Cyberpunk*. Styles only change structure (radius, borders, shadows, type); colors come from the palette.
+- **21 palettes** with light and dark variants and WCAG-checked text contrast; the accent can follow the palette or be picked. *Copy look* / *Paste look* to share a combination.
+- **Fonts:** Inter, IBM Plex Sans, Atkinson Hyperlegible, Lexend, Nunito, Space Grotesk, Source Serif, Verdana, Tahoma; code in JetBrains Mono, Fira Code or IBM Plex Mono. All bundled (`fonts/`, OFL).
+- **Analytics:** new *Skills* (radar per area, difficulty curve and ceiling, learning speed), *Contests* (change per contest, by division, median, streaks, projection) and *Activity* (consistency, sessions, time of day, debugging, languages) tabs; the overview gains the 30-vs-30 comparison, personal records, plateau signals and a training plan. The JSON export includes these insights.
+- Fix: dark mode no longer flashes a white Codeforces logo when changing pages (the recolored logo is cached and swapped before the first paint).
+- Fix: the "people you know" box no longer flashes when it is turned off (settings are mirrored for the first paint, and features wait for the stored settings).
+- Fix: white background behind the gym difficulty stars in dark mode.
+
 ## 0.6.0
 - **"People you know" on every problem:** a box at the top of the problem sidebar shows whether you solved or tried it, and which of your friends and institution members (the 30 most active) solved it — with the date — or tried it. Each person's solved set is cached for 12 hours, so after the first load any problem opens instantly; missing people load in the background, you and your friends first.
 - **Export:** on the analytics page, download a person's solved problems as CSV (date, problem, rating, submissions until AC, tags, link) or everything on the page as JSON; on *Friends* / *Institution*, download the whole comparison table as CSV or JSON. CSVs open correctly in Excel (UTF-8 BOM) and are protected against formula injection.

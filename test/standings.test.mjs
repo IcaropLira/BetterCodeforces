@@ -87,7 +87,7 @@ test('buildApiTable: só membros, posição na instituição com empates e posi�
 
 test('gym: filtra a página aberta pela organização e a busca funciona por cima', async () => {
   const { S, T, doc } = await setup('https://codeforces.com/gym/5/standings', { store: { 'st:org:7': ORG } });
-  S.update({ orgId: '7' }, T);
+  S.update({ orgId: '7', __ready: true }, T);
   const bar = doc.querySelector('.cfm-st-bar');
   assert.ok(bar, 'barra montada acima da tabela');
   assert.ok(bar.querySelector('svg.cfm-mark'), 'com a marca da extensão');
@@ -117,10 +117,16 @@ test('sem organização: avisa e volta para "Todos"', async () => {
     text: async () => '<html><head><title>me - Codeforces</title></head><body>sem organização</body></html>',
   });
   const { S, T, doc } = await setup('https://codeforces.com/gym/5/standings', { fetchImpl });
-  S.update({ orgId: '' }, T);
+  S.update({ orgId: '', __ready: true }, T);
   const bar = doc.querySelector('.cfm-st-bar');
   bar.querySelector('[data-v="org"]').click();
   await new Promise((r) => setTimeout(r, 30));
   assert.match(bar.querySelector('.cfm-status').textContent, /Nenhuma organização/);
   assert.ok(bar.querySelector('[data-v="all"]').classList.contains('on'));
+});
+
+test('sem as configurações reais (__ready) a barra não aparece', async () => {
+  const { S, T, doc } = await setup('https://codeforces.com/gym/5/standings');
+  S.update({ orgId: '7' }, T);
+  assert.equal(doc.querySelector('.cfm-st-bar'), null);
 });

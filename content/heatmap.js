@@ -178,7 +178,7 @@
       const themeChanged = ui && sig !== lastSig;
       lastSig = sig;
       T = t;
-      if (!PROFILE.test(location.pathname)) return;
+      if (!s.__ready || !PROFILE.test(location.pathname)) return;
       if (!ui) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
         else mount();

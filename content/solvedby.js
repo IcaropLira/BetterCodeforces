@@ -151,7 +151,8 @@
   }
 
   function mount() {
-    if (box || !S.problemKeyFromPath(location.pathname)) return;
+    // o DOMContentLoaded pode chegar depois de o usuário desligar a caixa
+    if (box || settings.solvedBy === false || !settings.__ready || !S.problemKeyFromPath(location.pathname)) return;
     const sidebar = document.getElementById('sidebar');
     if (!sidebar || !API()) return;
     box = h('section', { class: 'roundbox cfm-sb', translate: 'no', 'data-cfm-skip': '', 'aria-live': 'polite' });
@@ -171,7 +172,8 @@
       const wasOrg = settings.solvedByOrg;
       settings = s;
       T = t;
-      if (!S.problemKeyFromPath(location.pathname)) return;
+      // só com as configurações reais: com os padrões a caixa aparecia e sumia
+      if (!s.__ready || !S.problemKeyFromPath(location.pathname)) return;
       if (s.solvedBy === false) return unmount();
       if (!box) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

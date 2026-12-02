@@ -2,8 +2,12 @@
 //
 // Em vez de aplicar filtros CSS (que distorcem as cores), o background baixa a
 // imagem, tira o fundo branco e clareia só a tinta escura (shared/color.js →
-// recolorBrand). Aqui só achamos as <img>, pedimos a versão tratada e trocamos
-// o src; ao sair do tema escuro o original é restaurado.
+// recolorBrand), na cor de texto da paleta. Aqui só achamos as <img>, pedimos a
+// versão tratada e trocamos o src; ao sair do tema escuro o original é restaurado.
+//
+// Sem piscar: o CSS esconde a logo desde o primeiro quadro (theme.css), o observador
+// começa no document_start e a versão tratada fica guardada no localStorage — na
+// próxima página ela entra no lugar assim que a <img> é lida, antes de pintar.
 (() => {
   'use strict';
   if (globalThis.CFM_BRAND) return;
@@ -12,32 +16,88 @@
   const LOGO = '#header a[href="/"] img, #header .logo img';
   const BADGE = '#footer img, .sponsor img, a[href*="telegram" i] img, a[href*="t.me/" i] img';
   const HOSTS = /(^|\.)(codeforces\.(org|com)|codeforc\.es)$/i;
+  const CACHE = 'hiraku:brand';
+  const CACHE_MAX = 6;
 
   let active = false;
   let observer = null;
+  let ink = '';
+
+  /** Cor de texto da paleta atual (#rrggbb), usada como tinta da logo. */
+  function currentInk() {
+    const v = document.documentElement.style.getPropertyValue('--text').trim();
+    return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
+  }
+  const toRgb = (h) => {
+    const n = parseInt(h.slice(1), 16);
+    return { r: n >> 16, g: (n >> 8) & 255, b: n & 255 };
+  };
+
+  function cacheGet(key) {
+    try {
+      const all = JSON.parse(localStorage.getItem(CACHE) || '{}');
+      return all[key] || null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function cacheSet(key, dataUrl) {
+    try {
+      const all = JSON.parse(localStorage.getItem(CACHE) || '{}');
+      delete all[key];
+      all[key] = dataUrl;
+      const keys = Object.keys(all);
+      for (const k of keys.slice(0, Math.max(0, keys.length - CACHE_MAX))) delete all[k];
+      localStorage.setItem(CACHE, JSON.stringify(all));
+    } catch (e) {
+      /* cota cheia: só não guarda */
+    }
+  }
+
+  function swap(img, dataUrl) {
+    img.removeAttribute('srcset');
+    img.src = dataUrl;
+    img.dataset.cfmReady = 'ok';
+  }
 
   async function treat(img, mode) {
-    const src = img.currentSrc || img.src;
-    let host = '';
-    try { host = new URL(src).hostname; } catch (e) { return; }
-    if (!/^https:/i.test(src) || !HOSTS.test(host)) return;
+    const src = img.dataset.cfmOrigSrc || img.currentSrc || img.getAttribute('src') || '';
+    let abs;
+    try {
+      abs = new URL(src, location.href);
+    } catch (e) {
+      abs = null;
+    }
+    if (!abs || abs.protocol !== 'https:' || !HOSTS.test(abs.hostname)) {
+      // não dá para tratar: mostra (com o filtro de reserva) em vez de deixar escondida
+      if (mode === 'logo') {
+        img.dataset.cfmBrand = mode;
+        img.dataset.cfmReady = 'fail';
+      }
+      return;
+    }
 
     img.dataset.cfmBrand = mode; // já marca: o motor de ícones não mexe nesta imagem
-    img.dataset.cfmOrigSrc = src;
-    if (img.hasAttribute('srcset')) img.dataset.cfmOrigSrcset = img.getAttribute('srcset');
+    img.dataset.cfmOrigSrc = abs.href;
+    if (img.hasAttribute('srcset') && !img.dataset.cfmOrigSrcset) img.dataset.cfmOrigSrcset = img.getAttribute('srcset');
+
+    const key = `${mode}|${ink}|${abs.href}`;
+    const hit = cacheGet(key);
+    if (hit) return swap(img, hit); // síncrono: entra antes do primeiro quadro
 
     let res = null;
     try {
       res = await Promise.race([
-        ext.runtime.sendMessage({ type: 'cfm-brand', url: src, mode }),
+        ext.runtime.sendMessage({ type: 'cfm-brand', url: abs.href, mode, ink: ink ? toRgb(ink) : null }),
         new Promise((resolve) => setTimeout(resolve, 5000)), // não deixa a imagem escondida para sempre
       ]);
-    } catch (e) { /* cai no plano B */ }
+    } catch (e) {
+      /* cai no plano B */
+    }
     if (!active || !img.isConnected || img.dataset.cfmBrand !== mode) return;
     if (res && res.ok && res.dataUrl) {
-      img.removeAttribute('srcset');
-      img.src = res.dataUrl;
-      img.dataset.cfmReady = 'ok';
+      cacheSet(key, res.dataUrl);
+      swap(img, res.dataUrl);
     } else {
       img.dataset.cfmReady = 'fail'; // o CSS usa um filtro simples como reserva
     }
@@ -64,22 +124,26 @@
     start() {
       if (active) return;
       active = true;
-      const go = () => {
-        if (!active) return;
-        scan(document.documentElement);
-        observer = new MutationObserver((records) => {
-          for (const rec of records) for (const n of rec.addedNodes) scan(n);
-        });
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-      };
-      if (document.body) go();
-      else document.addEventListener('DOMContentLoaded', go, { once: true });
+      ink = currentInk();
+      // document_start: o <html> já existe; observa enquanto o HTML é lido
+      scan(document.documentElement);
+      observer = new MutationObserver((records) => {
+        for (const rec of records) for (const n of rec.addedNodes) scan(n);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
     },
     stop() {
       active = false;
       if (observer) observer.disconnect();
       observer = null;
       restore();
+    },
+    /** A paleta mudou: refaz com a nova cor de texto. */
+    refresh() {
+      if (!active || currentInk() === ink) return;
+      ink = currentInk();
+      restore();
+      scan(document.documentElement);
     },
   };
 })();
