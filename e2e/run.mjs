@@ -318,6 +318,63 @@ async function analytics(scheme) {
 }
 
 let failed = false;
+// Página de Aparência: abre, muda opções, e o Codeforces (mock) segue na hora; atalhos.
+async function appearance() {
+  const ctx = await launch('appearance', 'light');
+  const out = { errors: [] };
+  try {
+    const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent('serviceworker'));
+    const id = new URL(sw.url()).host;
+    const opt = await ctx.newPage();
+    opt.on('pageerror', (e) => out.errors.push(e.message));
+    await opt.goto(`chrome-extension://${id}/options/appearance.html`);
+    await opt.waitForSelector('.ap-tile');
+    out.tiles = await opt.locator('.ap-tile').count();
+    out.palettes = await opt.locator('.ap-pal').count();
+    out.sections = await opt.locator('.ap-sec').count();
+    // escolhe uma interface e algumas opções pela própria página
+    await opt.click('[data-fk="style-gnome"]');
+    await opt.click('[data-fk="density-compact"]');
+    await opt.click('[data-fk="sidebar-left"]');
+    await opt.click('[data-fk="variant-amoled"]');
+    out.stored = await opt.evaluate(() => chrome.storage.local.get(['style', 'palette', 'density', 'sidebar', 'variant']));
+    out.previewStyle = await opt.frameLocator('#pv').locator('html').getAttribute('data-cfm-style');
+
+    const page = await ctx.newPage();
+    await page.goto('https://codeforces.com/problemset/problem/1900/A');
+    await page.waitForTimeout(800);
+    const attrs = () => page.evaluate(() => {
+      const h = document.documentElement;
+      return {
+        style: h.dataset.cfmStyle, density: h.dataset.cfmDensity ?? null, sidebar: h.dataset.cfmSidebar ?? null,
+        zen: h.hasAttribute('data-cfm-zen'), reading: h.hasAttribute('data-cfm-reading'),
+        headerShown: getComputedStyle(document.getElementById('header')).display !== 'none',
+        sidebarFloat: getComputedStyle(document.getElementById('sidebar')).float,
+        pill: !!document.getElementById('cfm-mode-pill'),
+      };
+    });
+    out.page = await attrs();
+    // interface só na página de problema
+    await opt.selectOption('[data-fk="page_problem"]', 'zen');
+    await page.waitForTimeout(400);
+    out.perPage = await page.evaluate(() => document.documentElement.dataset.cfmStyle);
+    // atalhos
+    await page.keyboard.press('Alt+Shift+R');
+    await page.waitForTimeout(300);
+    out.reading = await attrs();
+    await page.keyboard.press('Alt+Shift+R');
+    await page.keyboard.press('Alt+Shift+Z');
+    await page.waitForTimeout(500);
+    out.zen = await attrs();
+    // importar um tema malicioso não passa nada estranho
+    out.sanitized = await opt.evaluate(() => globalThis.CFM_APPEARANCE.sanitize({ settings: { style: 'luna', deeplKey: 'x', accent: 'red' } }, { PAL: globalThis.CFM_PALETTES, LOOKS: globalThis.CFM_LOOKS }));
+    if (process.env.E2E_SHOTS) await opt.screenshot({ path: join(root, 'e2e-appearance.png'), fullPage: true });
+  } finally {
+    await ctx.close();
+  }
+  return out;
+}
+
 const check = (name, fn) => {
   try { fn(); console.log('  ✔', name); } catch (e) { failed = true; console.log('  ✖', name, '\n   ', e.message.split('\n')[0]); }
 };
@@ -378,10 +435,13 @@ try {
     assert.deepEqual(ring, [41, 169, 224, 255]);
     assert.deepEqual(plane, [255, 255, 255, 255]);
   });
-  check('tema claro: logo e selo originais', () => {
-    assert.equal(cl.logo.ready, null);
-    assert.match(cl.logo.src, /^https:\/\/codeforces/);
-    assert.equal(cl.tg.ready, null);
+  check('tema claro: logo sem o quadro branco, tinta e cores originais', () => {
+    assert.equal(cl.logo.ready, 'ok');
+    const [bgPx, yellow, black, navy] = cl.logoPx;
+    assert.equal(bgPx[3], 0, 'fundo transparente');
+    assert.deepEqual(yellow, [255, 190, 0, 255]);
+    assert.ok(black[0] < 60 && black[3] === 255, `texto preto devia continuar escuro: ${black}`);
+    assert.ok(navy[2] > navy[0] && navy[0] + navy[1] + navy[2] < 300, `marinho devia continuar escuro: ${navy}`);
   });
   check('header: logo, bandeiras e usuário ganham respiro nas bordas', () => {
     for (const c of [cd, cl]) {
@@ -490,6 +550,32 @@ try {
       assert.equal(/is-ok/.test(a.sb.you), SB.you);
     });
   }
+  const ap = await appearance();
+  console.log('Página de Aparência');
+  check('abre sem erros, com 32 interfaces, 39 paletas + personalizada e 9 seções', () => {
+    assert.deepEqual(ap.errors, []);
+    assert.equal(ap.tiles, 32);
+    assert.equal(ap.palettes, 40);
+    assert.equal(ap.sections, 9);
+  });
+  check('escolher na página salva e a prévia acompanha', () => {
+    assert.deepEqual(ap.stored, { style: 'gnome', palette: 'adwaita', density: 'compact', sidebar: 'left', variant: 'amoled' });
+    assert.equal(ap.previewStyle, 'gnome');
+  });
+  check('o Codeforces aplica densidade e sidebar à esquerda', () => {
+    assert.equal(ap.page.style, 'gnome');
+    assert.equal(ap.page.density, 'compact');
+    assert.equal(ap.page.sidebar, 'left');
+    assert.equal(ap.page.sidebarFloat, 'left');
+  });
+  check('interface por página: só a página de problema muda', () => assert.equal(ap.perPage, 'zen'));
+  check('Alt+Shift+R: modo leitura esconde o cabeçalho e mostra a pílula de saída', () => {
+    assert.ok(ap.reading.reading && !ap.reading.headerShown && ap.reading.pill);
+  });
+  check('Alt+Shift+Z: modo zen (salvo) e de volta sem modo leitura', () => {
+    assert.ok(ap.zen.zen && !ap.zen.reading && ap.zen.headerShown && ap.zen.pill);
+  });
+  check('tema importado: só chaves conhecidas', () => assert.deepEqual(ap.sanitized, { style: 'luna' }));
 } finally {
   server.close();
   rmSync(work, { recursive: true, force: true });

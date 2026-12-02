@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.8.0
+- **Appearance page** (`options/appearance.html`, popup → *All appearance options*, Alt+Shift+O) with a live preview that loads the real `content/*.css` over a mock Codeforces page. Sections: interfaces, colors (variants, color studio), typography, components & density, layout, effects, per-page interface, shortcuts, profiles & theme files.
+- **18 new interfaces** (32 in total): Windows XP, Mac OS Classic, macOS, GNOME, KDE Plasma, VS Code / IDE, Material You, Fluent, Carbon, Linear, Notion, Dark Academia, Zen, Newspaper, Blueprint, Cockpit / HUD, Tactical, Vaporwave. The popup lists them by group.
+- **18 new palettes** (39 in total) plus *dimmed*, *AMOLED* and *high contrast* variants and a custom palette built from four colors (text contrast is enforced).
+- New options: heading font, line height, paragraph spacing, formula size, statement width; density, cards, corners, buttons, tags, table style and sticky table headers; sidebar left/right/hidden, page width, sticky top menu; zen mode and reading mode (with an exit pill); animations, blur and background-effect switches; a different interface per page kind.
+- Keyboard shortcuts (Alt+Shift+Z/R/D/P/A/O), named appearance profiles, and `.json` theme export/import validated by `shared/appearance.js` (only known keys and values; no code, no keys).
+- Architecture: `shared/appearance.js` applies theme, layout and preferences for both the content script and the preview; `content/options.css` holds the option layer.
+- Fix: on tinted light palettes the Codeforces logo no longer sits in a white box — it is made transparent in light mode too, keeping its colors.
+- Fix: Codeforces notices (`.alert`) and the header "You have +N! Wow!" badge follow the palette instead of a fixed light blue.
+- Fix: palette glows no longer override the background of interfaces that define their own (Glass, Blueprint, Vaporwave…).
+
 ## 0.7.0
 - **Interface styles:** 14 looks for Codeforces, picked in the popup with a live preview — *Codeforces original* (untouched; in dark mode only the colors change), *Refined classic*, *Hiraku (modern)*, *Compact*, *Minimal*, *Soft*, *Glass*, *Terminal*, *Retro CRT*, *Windows 95*, *Brutalist*, *Swiss/editorial*, *Academic* and *Cyberpunk*. Styles only change structure (radius, borders, shadows, type); colors come from the palette.
 - **21 palettes** with light and dark variants and WCAG-checked text contrast; the accent can follow the palette or be picked. *Copy look* / *Paste look* to share a combination.

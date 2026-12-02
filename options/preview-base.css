@@ -1,0 +1,54 @@
+/* Base mínima imitando o CSS original do Codeforces (o que o theme.css espera encontrar
+   embaixo). A prévia tem 1240px de largura e é reduzida na página de Aparência. */
+html { background: var(--bg, #fff); }
+body { min-height: 100vh; }
+body { margin: 0; color: #222; font: 13px/1.4 Verdana, Arial, sans-serif; }
+a { color: #3b5998; text-decoration: none; }
+#header { position: relative; max-width: 1200px; height: 84px; margin: 10px auto 0; padding: 0 14px; box-sizing: border-box; }
+#header .home { float: left; margin-top: 12px; }
+.pv-wordmark { display: inline-flex; align-items: flex-end; gap: 3px; font: 700 34px/1 Arial, sans-serif; color: var(--text, #222); letter-spacing: -0.02em; }
+.pv-wordmark i { display: inline-block; width: 9px; border-radius: 2px; }
+.pv-wordmark i:nth-child(1) { height: 22px; background: #f7c645; }
+.pv-wordmark i:nth-child(2) { height: 32px; background: #1a8cd8; }
+.pv-wordmark i:nth-child(3) { height: 26px; background: #e03a3e; margin-right: 8px; }
+#header .lang-chooser { float: right; margin-top: 12px; text-align: right; }
+#header .enter-exit { margin-top: 18px; }
+.menu-box { max-width: 1172px; margin: 8px auto; border: 1px solid #b9b9b9; border-radius: 6px; }
+.menu-list { list-style: none; margin: 0; padding: 0 6px; display: flex; flex-wrap: wrap; }
+.menu-list li a { display: block; padding: 9px 11px; color: #000; font-size: 14px; }
+#body { max-width: 1200px; margin: 0 auto; }
+#body::after { content: ""; display: table; clear: both; }
+#sidebar { float: right; width: 280px; margin: 0 14px 0 0; }
+#pageContent { margin: 0 308px 0 14px; }
+.second-level-menu-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; gap: 6px; }
+.second-level-menu-list li a { display: block; padding: 4px 8px; font-weight: 700; font-size: 12px; color: #000; }
+.roundbox { border: 1px solid #b9b9b9; border-radius: 6px; margin-bottom: 14px; overflow: hidden; }
+.roundbox .caption { padding: 6px 10px; background: #f1f1f1; font-weight: 700; }
+.pv-tags { padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-box { display: inline-block; padding: 1px 6px; border: 1px solid #ddd; border-radius: 2px; font-size: 11px; color: #555; }
+.pv-row-tags { margin-top: 4px; display: flex; gap: 4px; }
+.pv-side-list { margin: 8px 0; }
+.pv-side-btn { padding: 0 10px; }
+.problem-statement { padding: 0 8px; font-size: 14px; }
+.problem-statement .header { text-align: center; margin-bottom: 18px; }
+.problem-statement .header .title { font-size: 20px; font-weight: 700; }
+.problem-statement .section-title { font-weight: 700; font-size: 16px; margin: 14px 0 6px; }
+.sample-test { display: grid; gap: 8px; }
+.sample-test .title { font-weight: 700; padding: 4px 6px; border: 1px solid #888; border-bottom: 0; }
+.sample-test pre { margin: 0; padding: 6px; border: 1px solid #888; background: #efefef; font-family: Consolas, monospace; }
+.tex-span { font-family: "Times New Roman", serif; font-style: italic; }
+.datatable { border: 1px solid #e1e1e1; border-radius: 6px; overflow: hidden; }
+.datatable table { width: 100%; border-collapse: collapse; }
+.datatable th { background: #e1e1e1; padding: 6px; text-align: left; }
+.datatable td { padding: 8px 6px; border-top: 1px solid #e1e1e1; }
+table.problems tr:nth-child(even) td { background: #f8f8f8; }
+.accepted-problem td { background: #e1f7df; }
+.rejected-problem td { background: #fde8e8; }
+.pv-ac { color: #0a0; font-weight: 700; }
+.pv-wa { color: #c00; }
+.user-legendary, .user-red { color: #f00; font-weight: 700; }
+.user-orange { color: #ff8c00; font-weight: 700; }
+.user-violet { color: #a0a; font-weight: 700; }
+.user-blue { color: #00f; font-weight: 700; }
+#footer { max-width: 1200px; margin: 24px auto; text-align: center; color: #666; }
+[hidden] { display: none !important; }

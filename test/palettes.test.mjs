@@ -37,3 +37,29 @@ test('linkFor: escurece no claro e clareia no escuro até contraste 4.5', () => 
   const d = P.linkFor('#1a1a9a', '#0a0a0a', true);
   assert.ok(P.contrast(d, '#0a0a0a') >= 4.5);
 });
+
+test('variantes: AMOLED é preto, suave clareia, contraste deixa o texto puro — e tudo continua legível', () => {
+  for (const id of P.ids) {
+    for (const v of ['amoled', 'dimmed', 'contrast']) {
+      for (const dark of [true, false]) {
+        const t = P.tokens(id, dark, '', { variant: v });
+        assert.ok(P.contrast(t['--text'], t['--surface']) >= 7, `${id}/${v}/${dark}: texto ${P.contrast(t['--text'], t['--surface']).toFixed(2)}`);
+        assert.ok(P.contrast(t['--muted'], t['--surface']) >= 4.5, `${id}/${v}/${dark}: secundário`);
+        assert.ok(P.contrast(t['--link'], t['--surface']) >= 4.5, `${id}/${v}/${dark}: link`);
+      }
+    }
+  }
+  assert.equal(P.tokens('hiraku', true, '', { variant: 'amoled' })['--bg'], '#000000');
+  assert.equal(P.tokens('hiraku', false, '', { variant: 'amoled' })['--bg'], P.PALETTES.hiraku.light.bg, 'AMOLED não mexe no claro');
+  assert.equal(P.tokens('nord', true, '', { variant: 'contrast' })['--text'], '#ffffff');
+});
+
+test('paleta personalizada: deriva o resto e corrige texto ilegível', () => {
+  const t = P.tokens('custom', false, '', { custom: { bg: '#fdf6e3', surface: '#ffffff', text: '#eeeeee', accent: '#268bd2' } });
+  assert.equal(t['--bg'], '#fdf6e3');
+  assert.ok(P.contrast(t['--text'], '#ffffff') >= 7, 'texto claro demais foi escurecido');
+  assert.ok(P.contrast(t['--muted'], '#ffffff') >= 4.5);
+  assert.equal(t['--cfm-accent'], '#268bd2');
+  assert.equal(P.customIsDark({ bg: '#000', surface: '#101010', text: '#fff' }), true);
+  assert.equal(P.tokens('custom', false, '', { custom: { bg: 'lixo' } })['--bg'], '#f6f3fa', 'valores inválidos caem no padrão');
+});

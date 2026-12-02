@@ -16,9 +16,10 @@
   --cfm-pill: 999px; /* pílulas */
   --cfm-bw: 1px; /* espessura das bordas */
   --cfm-glow-2: #6b3fa0; /* segundo brilho do fundo (a paleta troca) */
-  --cfm-bg-image:
+  /* a paleta manda o brilho em --cfm-pal-bg (inline); as interfaces podem trocar --cfm-bg-image */
+  --cfm-bg-image: var(--cfm-pal-bg,
     radial-gradient(900px 380px at 30% -160px, color-mix(in srgb, var(--cfm-accent) 15%, transparent), transparent),
-    radial-gradient(900px 420px at 85% -120px, color-mix(in srgb, var(--cfm-glow-2) 18%, transparent), transparent);
+    radial-gradient(900px 420px at 85% -120px, color-mix(in srgb, var(--cfm-glow-2) 18%, transparent), transparent));
   --cfm-ui: var(--cfm-font); /* fonte da interface da extensão */
   --cfm-head-font: var(--cfm-font); /* títulos */
   --cfm-gutter: 18px; /* respiro lateral do cabeçalho (logo, bandeiras, usuário) */
@@ -443,10 +444,11 @@ html:not([data-cfm="off"]) {
    Cores de rating (mantidas) — só ajustes de legibilidade no escuro
    ========================================================================== */
 
-html:not([data-cfm="off"])[data-cfm-theme="dark"] {
-  /* logo e selo do patrocinador: o content/brand.js troca a imagem por uma versão tratada
-     (fundo transparente, texto claro, cores vivas intactas). Enquanto isso não chega,
-     escondemos para não piscar o original; se falhar, vale um filtro simples de reserva. */
+/* logo e selo do patrocinador: o content/brand.js troca a imagem por uma versão tratada
+   (fundo transparente; no escuro, texto claro). Enquanto isso não chega, escondemos para
+   não piscar o original. Vale nos dois temas: o quadro branco da logo aparece sobre
+   paletas creme, lilás ou cinza. */
+html:not([data-cfm="off"]) {
   /* a logo some desde o primeiro quadro (antes mesmo de o brand.js marcar a <img>) */
   & :is(#header a[href="/"] img, #header .logo img):not([data-cfm-ready]),
   & img[data-cfm-brand]:not([data-cfm-ready]) {
@@ -455,6 +457,32 @@ html:not([data-cfm="off"])[data-cfm-theme="dark"] {
   & img[data-cfm-brand][data-cfm-ready] {
     opacity: 1;
   }
+}
+
+/* avisos do Codeforces (Bootstrap .alert) e o selo "You have +N! Wow!" do cabeçalho,
+   que vinham com azul-claro fixo em qualquer paleta */
+html:not([data-cfm="off"]) {
+  & .alert {
+    border: var(--cfm-bw) solid color-mix(in srgb, var(--tone, var(--cfm-accent)) 35%, var(--border)) !important;
+    border-radius: var(--cfm-radius-sm) !important;
+    background: color-mix(in srgb, var(--tone, var(--cfm-accent)) 10%, var(--surface)) !important;
+    color: var(--text) !important;
+    text-shadow: none !important;
+  }
+  & .alert a { color: var(--link) !important; }
+  & .alert-success { --tone: var(--ok); }
+  & .alert-danger, & .alert-error { --tone: var(--bad); }
+  & .alert-warning { --tone: #d99a00; }
+  & .alert .close { color: var(--muted) !important; opacity: 1; text-shadow: none; }
+  & #header div[style*="EAF4FF" i] {
+    background: var(--surface-2) !important;
+    color: var(--muted) !important;
+    border-radius: var(--cfm-radius-xs);
+  }
+}
+
+html:not([data-cfm="off"])[data-cfm-theme="dark"] {
+  /* se o tratamento falhar, um filtro simples de reserva */
   & img[data-cfm-brand="logo"][data-cfm-ready="fail"] {
     filter: invert(1) hue-rotate(180deg);
     mix-blend-mode: screen;

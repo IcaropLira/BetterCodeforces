@@ -35,7 +35,7 @@
   function writeBoot(s) {
     try {
       const out = {};
-      for (const k of Object.keys(D)) if (!SECRET.test(k)) out[k] = s[k];
+      for (const k of Object.keys(D)) if (!SECRET.test(k) && k !== 'profiles') out[k] = s[k]; // perfis não pesam o primeiro quadro
       localStorage.setItem(BOOT_KEY, JSON.stringify(out));
     } catch (e) {
       /* modo privado / cota: segue sem cópia */
@@ -52,20 +52,6 @@
    * Tema
    * =================================================================== */
 
-  const FONTS = {
-    system: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    serif: 'Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif',
-    mono: 'ui-monospace, "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", monospace',
-  };
-
-  function onAccent(hex) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
-    if (!m) return '#ffffff';
-    const n = parseInt(m[1], 16);
-    const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-    return lum > 0.62 ? '#111827' : '#ffffff';
-  }
-
   // @font-face só das fontes em uso (arquivos em fonts/, web_accessible_resources)
   let fontsKey = '';
   function syncFonts(ids) {
@@ -81,48 +67,114 @@
     el.textContent = LOOKS.fontFaceCSS(ids, (path) => ext.runtime.getURL(path));
   }
 
+  const APP = globalThis.CFM_APPEARANCE;
+  let reading = null; // modo leitura nesta aba (null = segue o "abrir problemas no modo leitura")
+
   function applySettings() {
     const s = settings;
-    const dark = s.theme === 'auto' ? mq.matches : s.theme === 'dark';
-    const style = LOOKS && LOOKS.STYLES[s.style] ? s.style : 'hiraku';
-    // "Codeforces original" no claro = o site intocado (só os recursos da extensão)
-    const visualOn = s.enabled && !(style === 'original' && !dark);
-    html.setAttribute('data-cfm', visualOn ? 'on' : 'off');
-    html.setAttribute('data-cfm-theme', dark ? 'dark' : 'light');
-    html.setAttribute('data-cfm-style', style);
-    html.setAttribute('data-cfm-palette', s.palette || 'hiraku');
-    if (PAL) {
-      for (const [k, v] of Object.entries(PAL.tokens(s.palette, dark, s.accent))) html.style.setProperty(k, v);
-    } else {
-      html.style.setProperty('--cfm-accent', s.accent || '#ee3d8b');
-      html.style.setProperty('--cfm-on-accent', onAccent(s.accent || '#ee3d8b'));
-    }
-    const ui = (LOOKS && LOOKS.FONTS[s.font]) || null;
-    const code = (LOOKS && LOOKS.FONTS[s.codeFont]) || null;
-    html.style.setProperty('--cfm-font', ui ? ui.stack : FONTS[s.font] || FONTS.system);
-    html.style.setProperty('--cfm-mono', code ? code.stack : FONTS.mono);
-    syncFonts([s.font, s.codeFont].filter(Boolean));
-    html.style.setProperty('--cfm-statement-size', `${Number(s.fontSize) || 16}px`);
+    const kind = APP.pageKind(location.pathname, location.hash);
+    const dark = APP.isDark(s, mq.matches, PAL);
+    const read = reading ?? !!s.readingAuto;
+    APP.apply(html, s, { dark, kind, reading: read, PAL, LOOKS });
+    syncFonts([s.font, s.codeFont, s.headFont].filter(Boolean));
     T = I18N.make(s.uiLang);
     // qualidade de vida: valem mesmo com o visual desligado
     html.toggleAttribute('data-cfm-hide-tags', !!s.hideTags);
     html.toggleAttribute('data-cfm-hide-solved', !!s.hideSolved);
     syncEngines();
     syncLayout();
+    syncModes(kind, read);
     if (globalThis.CFM_STANDINGS) globalThis.CFM_STANDINGS.update(s, T);
     if (globalThis.CFM_HEATMAP) globalThis.CFM_HEATMAP.update(s, T);
     if (globalThis.CFM_ANALYTICS) globalThis.CFM_ANALYTICS.update(s, T);
     if (globalThis.CFM_SOLVEDBY) globalThis.CFM_SOLVEDBY.update(s, T);
   }
 
+  /* ---------- modo zen, modo leitura e menu fixo ---------- */
+
+  // Pílula flutuante para sair do modo zen/leitura (quem esconde o menu precisa de uma saída).
+  function syncModes(kind, read) {
+    const on = settings.enabled;
+    const zen = on && settings.zen;
+    const rd = on && read && kind === 'problem';
+    let pill = document.getElementById('cfm-mode-pill');
+    if (!zen && !rd) {
+      if (pill) pill.remove();
+    } else if (document.body) {
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'cfm-mode-pill';
+        pill.className = 'cfm-mode-pill';
+        pill.setAttribute('role', 'region');
+        document.body.append(pill);
+      }
+      pill.textContent = '';
+      const label = document.createElement('span');
+      label.textContent = rd ? T('modeReading') : T('modeZen');
+      const exit = document.createElement('button');
+      exit.type = 'button';
+      exit.textContent = T('modeExit');
+      exit.title = rd ? 'Alt+Shift+R' : 'Alt+Shift+Z';
+      exit.addEventListener('click', () => (rd ? toggleReading() : toggleZen()));
+      pill.append(label, exit);
+    }
+    // menu fixo: as tabelas com cabeçalho fixo param logo abaixo dele
+    if (settings.stickyNav && document.body) {
+      const menu = document.querySelector('.menu-box');
+      if (menu) html.style.setProperty('--cfm-sticky-top', `${menu.offsetHeight}px`);
+    } else {
+      html.style.removeProperty('--cfm-sticky-top');
+    }
+  }
+  function toggleZen() {
+    ext.storage.local.set({ zen: !settings.zen });
+  }
+  function toggleReading() {
+    reading = !(reading ?? !!settings.readingAuto);
+    applySettings();
+  }
+  addEventListener('hashchange', () => applySettings()); // /profile/x ↔ #hiraku (interface por página)
+  document.addEventListener('DOMContentLoaded', () => syncModes(APP.pageKind(location.pathname, location.hash), reading ?? !!settings.readingAuto));
+
+  // Atalhos (Alt+Shift+…): fora de campos de texto.
+  addEventListener('keydown', (e) => {
+    if (!settings.shortcuts || !e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const me = document.querySelector('#header a[href^="/profile/"]');
+    const act = {
+      KeyZ: () => toggleZen(),
+      KeyR: () => APP.pageKind(location.pathname) === 'problem' && toggleReading(),
+      KeyD: () => {
+        const dark = APP.isDark(settings, mq.matches, PAL);
+        ext.storage.local.set({ theme: dark ? 'light' : 'dark' });
+      },
+      KeyP: () => location.assign('/problemset'),
+      KeyA: () => me && location.assign(`${me.getAttribute('href')}#hiraku`),
+      KeyO: () => ext.runtime.sendMessage({ type: 'cfm-open-appearance' }),
+    }[e.code];
+    if (!act) return;
+    e.preventDefault();
+    act();
+  }, true);
+
   // Motor de contraste e tratamento de ícones: só no tema escuro.
   let enginesOn = false;
+  // A logo é tratada em qualquer tema com o visual ligado (o fundo branco dela aparece
+  // sobre paletas creme, lilás, cinza…).
+  let brandOn = false;
   function syncEngines() {
-    const dark = settings.enabled && html.getAttribute('data-cfm-theme') === 'dark';
-    if (dark && enginesOn) globalThis.CFM_BRAND?.refresh?.(); // paleta trocada: nova cor da logo
+    const visual = html.getAttribute('data-cfm') !== 'off';
+    const dark = visual && html.getAttribute('data-cfm-theme') === 'dark';
+    const brand = globalThis.CFM_BRAND;
+    if (visual && brandOn) brand?.refresh?.(); // paleta ou tema trocados: nova versão da logo
+    if (visual !== brandOn) {
+      brandOn = visual;
+      if (brand) visual ? brand.start() : brand.stop();
+    }
     if (dark === enginesOn) return;
     enginesOn = dark;
-    const engines = [globalThis.CFM_CONTRAST, globalThis.CFM_BRAND, globalThis.CFM_ICONS];
+    const engines = [globalThis.CFM_CONTRAST, globalThis.CFM_ICONS];
     for (const e of engines) if (e) dark ? e.start() : e.stop();
   }
 

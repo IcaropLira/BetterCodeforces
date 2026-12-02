@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Hiraku Codeforces — ajustes da página de Aparência
+   Vêm depois de theme.css (paleta) e styles.css (interface) e só mexem no que o
+   usuário escolheu: html[data-cfm-<opção>="…"]. Sem o atributo, vale a interface.
+   ========================================================================== */
+
+/* ---------- densidade ---------- */
+html[data-cfm-density="compact"]:not([data-cfm="off"]) {
+  & :is(.datatable, .problems, .status-frame-datatable, table.standings, table.cfm-an-table) :is(td, th) {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  & #sidebar .roundbox { margin-bottom: 8px !important; }
+  & .problem-statement { padding: 14px 18px 18px !important; }
+  & .problem-statement p { margin-bottom: 0.55em; }
+  & :is(.cfm-an-card, .cfm-an-kpi) { padding: 9px 11px !important; }
+  & :is(.cfm-an-grid, .cfm-an-body) { gap: 8px !important; }
+  & .menu-list li a { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+html[data-cfm-density="comfortable"]:not([data-cfm="off"]) {
+  & :is(.datatable, .problems, .status-frame-datatable, table.standings, table.cfm-an-table) :is(td, th) {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  & #sidebar .roundbox { margin-bottom: 20px !important; }
+  & .problem-statement { padding: 38px clamp(22px, 5vw, 64px) 44px !important; line-height: 1.8; }
+  & :is(.cfm-an-card, .cfm-an-kpi) { padding: 18px 20px !important; }
+  & :is(.cfm-an-grid, .cfm-an-body) { gap: 20px !important; }
+}
+
+/* ---------- cantos ---------- */
+html[data-cfm-corners="square"]:not([data-cfm="off"]) { --cfm-radius: 0px; --cfm-radius-sm: 0px; --cfm-radius-xs: 0px; --cfm-pill: 0px; }
+html[data-cfm-corners="small"]:not([data-cfm="off"]) { --cfm-radius: 4px; --cfm-radius-sm: 3px; --cfm-radius-xs: 2px; --cfm-pill: 4px; }
+html[data-cfm-corners="medium"]:not([data-cfm="off"]) { --cfm-radius: 10px; --cfm-radius-sm: 8px; --cfm-radius-xs: 5px; --cfm-pill: 999px; }
+html[data-cfm-corners="large"]:not([data-cfm="off"]) { --cfm-radius: 22px; --cfm-radius-sm: 14px; --cfm-radius-xs: 10px; --cfm-pill: 999px; }
+
+/* ---------- cartões ---------- */
+html[data-cfm-cards="flat"]:not([data-cfm="off"]) {
+  --shadow: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card, .cfm-an-kpi, .cfm-an-head, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--surface) !important;
+    border: var(--cfm-bw) solid var(--border) !important;
+  }
+}
+html[data-cfm-cards="soft"]:not([data-cfm="off"]) {
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px color-mix(in srgb, var(--text) 8%, transparent);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card, .cfm-an-kpi, .cfm-an-head, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: transparent !important;
+    box-shadow: var(--shadow) !important;
+  }
+}
+html[data-cfm-cards="elevated"]:not([data-cfm="off"]) {
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 16px 40px rgba(0, 0, 0, 0.16);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card, .cfm-an-kpi, .cfm-an-head, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: transparent !important;
+    box-shadow: var(--shadow) !important;
+  }
+}
+html[data-cfm-cards="outline"]:not([data-cfm="off"]) {
+  --shadow: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card, .cfm-an-kpi, .cfm-an-head, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    box-shadow: none !important;
+    background-color: transparent !important;
+    border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent) !important;
+  }
+}
+
+/* ---------- botões ---------- */
+html[data-cfm-buttons]:not([data-cfm="off"]) :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+  border-radius: var(--cfm-btn-r) !important;
+}
+html[data-cfm-buttons="rounded"]:not([data-cfm="off"]) { --cfm-btn-r: 8px; }
+html[data-cfm-buttons="pill"]:not([data-cfm="off"]) { --cfm-btn-r: 999px; }
+html[data-cfm-buttons="square"]:not([data-cfm="off"]) { --cfm-btn-r: 0px; }
+html[data-cfm-buttons="outline"]:not([data-cfm="off"]) {
+  --cfm-btn-r: 8px;
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+    background: transparent !important;
+    color: var(--link) !important;
+    border: 1.5px solid currentColor !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ---------- tags ---------- */
+html[data-cfm-tags="pill"]:not([data-cfm="off"]) .tag-box { border-radius: 999px !important; padding-left: 9px !important; padding-right: 9px !important; }
+html[data-cfm-tags="square"]:not([data-cfm="off"]) .tag-box { border-radius: 0 !important; }
+html[data-cfm-tags="plain"]:not([data-cfm="off"]) .tag-box {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 6px 0 0 !important;
+  color: var(--muted) !important;
+}
+html[data-cfm-tags="plain"]:not([data-cfm="off"]) .tag-box::before { content: "#"; opacity: 0.6; }
+
+/* ---------- tabelas ---------- */
+html[data-cfm-tables="striped"]:not([data-cfm="off"]) :is(.datatable, table.problems, .status-frame-datatable, table.standings) tr:nth-child(even):not(.accepted-problem, .rejected-problem, :has(> td.accepted-problem, > td.rejected-problem)) > td {
+  background: var(--surface-2) !important;
+}
+html[data-cfm-tables="lines"]:not([data-cfm="off"]) :is(.datatable, table.problems, .status-frame-datatable, table.standings) {
+  & tr:not(.accepted-problem, .rejected-problem, :has(> td.accepted-problem, > td.rejected-problem)) > td { background: transparent !important; }
+  & :is(td, th) { border-left: 0 !important; border-right: 0 !important; border-bottom: 1px solid var(--border) !important; }
+}
+html[data-cfm-tables="plain"]:not([data-cfm="off"]) :is(.datatable, table.problems, .status-frame-datatable, table.standings) {
+  & tr:not(.accepted-problem, .rejected-problem, :has(> td.accepted-problem, > td.rejected-problem)) > td { background: transparent !important; }
+  & :is(td, th) { border-color: transparent !important; }
+}
+html[data-cfm-sticky-head]:not([data-cfm="off"]) {
+  & :is(.datatable, .problems, table.standings, .status-frame-datatable, table.cfm-an-table) th {
+    position: sticky;
+    top: var(--cfm-sticky-top, 0px);
+    z-index: 3;
+    background: var(--surface-2) !important;
+  }
+  & :is(.datatable, .roundbox):has(th) { overflow: visible !important; }
+}
+
+/* ---------- layout ---------- */
+html[data-cfm-sidebar="left"]:not([data-cfm="off"]) {
+  & #sidebar { float: left !important; margin: 0 14px 0 14px !important; }
+  & #pageContent.content-with-sidebar { margin-left: 308px !important; margin-right: 14px !important; }
+  /* o submenu (PROBLEMS · SUBMIT · STATUS) é absoluto: acompanha o conteúdo */
+  & #pageContent .second-level-menu { left: 301px !important; }
+}
+html[data-cfm-sidebar="hidden"]:not([data-cfm="off"]),
+html[data-cfm-zen]:not([data-cfm="off"]),
+html[data-cfm-reading]:not([data-cfm="off"]) {
+  & #sidebar { display: none !important; }
+  & #pageContent.content-with-sidebar { margin-right: 14px !important; margin-left: 14px !important; }
+}
+html[data-cfm-width="narrow"]:not([data-cfm="off"]) #body { max-width: 1040px !important; width: auto !important; }
+html[data-cfm-width="wide"]:not([data-cfm="off"]) #body { max-width: 1480px !important; width: auto !important; }
+html[data-cfm-width="full"]:not([data-cfm="off"]) #body { max-width: none !important; width: auto !important; margin-left: 1.5vw !important; margin-right: 1.5vw !important; }
+html[data-cfm-sticky-nav]:not([data-cfm="off"]) .menu-box {
+  position: sticky !important;
+  top: 0;
+  z-index: 60;
+}
+
+/* modo zen: só o conteúdo (mantém o menu para navegar) */
+html[data-cfm-zen]:not([data-cfm="off"]) {
+  & #footer,
+  & .lang-chooser,
+  & #header img[data-cfm-brand="badge"],
+  & #header div[style*="EAF4FF" i],
+  & .alert.diff-notifier,
+  & .notificationTextCleaner { display: none !important; }
+  & #header { min-height: 0 !important; }
+}
+
+/* modo leitura (páginas de problema): enunciado no centro, sem distrações */
+html[data-cfm-reading]:not([data-cfm="off"]) {
+  & #header,
+  & .menu-box,
+  & #footer,
+  & .second-level-menu,
+  & .alert,
+  & .notificationTextCleaner,
+  & .button-up { display: none !important; }
+  & #pageContent.content-with-sidebar { max-width: var(--cfm-reading-width, 880px); margin: 24px auto !important; float: none !important; }
+  & #body { max-width: none !important; width: auto !important; }
+  & .problem-statement { box-shadow: none !important; }
+}
+
+/* ---------- enunciado ---------- */
+html[data-cfm-statement="narrow"]:not([data-cfm="off"]) { --cfm-reading-width: 720px; }
+html[data-cfm-statement="medium"]:not([data-cfm="off"]) { --cfm-reading-width: 900px; }
+html[data-cfm-statement="wide"]:not([data-cfm="off"]) { --cfm-reading-width: 1180px; }
+html[data-cfm-statement]:not([data-cfm="off"]):not([data-cfm-reading]) .problem-statement {
+  max-width: var(--cfm-reading-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+html[data-cfm-line]:not([data-cfm="off"]) .problem-statement { line-height: var(--cfm-line) !important; }
+html[data-cfm-para]:not([data-cfm="off"]) .problem-statement :is(p, .legend > div, li) { margin-bottom: var(--cfm-para) !important; }
+html[data-cfm-math]:not([data-cfm="off"]) .problem-statement :is(.MathJax, .MathJax_CHTML, mjx-container, .tex-span) { font-size: var(--cfm-math) !important; }
+
+/* fonte dos títulos */
+html[data-cfm-headfont]:not([data-cfm="off"]) :is(h1, h2, h3, .problem-statement .header .title, .problem-statement .section-title, .roundbox .caption, .cfm-an-head h2, .cfm-an-card h3, .cfm-an-kpi b) {
+  font-family: var(--cfm-head-font) !important;
+}
+
+/* ---------- efeitos ---------- */
+html[data-cfm-no-motion]:not([data-cfm="off"]) *,
+html[data-cfm-no-motion]:not([data-cfm="off"]) *::before,
+html[data-cfm-no-motion]:not([data-cfm="off"]) *::after {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-cfm-no-blur]:not([data-cfm="off"]) * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-cfm-no-blur]:not([data-cfm="off"]) :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card, .cfm-an-kpi, .cfm-an-head, .cfm-sb) {
+  background-color: var(--surface) !important;
+}
+html[data-cfm-no-bgfx]:not([data-cfm="off"]) {
+  --cfm-bg-image: none !important;
+  & body::after { display: none !important; }
+  & body { text-shadow: none !important; }
+}
+
+/* ---------- pílula de saída do modo zen/leitura ---------- */
+.cfm-mode-pill { display: none; }
+html:not([data-cfm="off"]) .cfm-mode-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border: var(--cfm-bw, 1px) solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 12.5px var(--cfm-font);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+html:not([data-cfm="off"]) .cfm-mode-pill button {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--cfm-accent);
+  color: var(--cfm-on-accent);
+  font: 600 12px var(--cfm-font);
+  cursor: pointer;
+}

@@ -9,27 +9,13 @@
   const PAL = globalThis.CFM_PALETTES;
   const LOOKS = globalThis.CFM_LOOKS;
   const ACCENTS = ['#ee3d8b', '#a77bdb', '#5b7cfa', '#14b8a6', '#22c55e', '#f59e0b', '#ef4444'];
-  const LOOK_KEYS = ['style', 'palette', 'theme', 'accent', 'font', 'codeFont', 'fontSize'];
+  const APP = globalThis.CFM_APPEARANCE;
 
-  // Traços de cada interface para a prévia do popup (a página usa content/styles.css)
-  const TRAITS = {
-    hiraku: { r: 12, bw: 1, shadow: 'soft' },
-    original: { r: 0, bw: 1, shadow: 'none', flat: true },
-    classic: { r: 4, bw: 1, shadow: 'none' },
-    compact: { r: 8, bw: 1, shadow: 'soft', dense: true },
-    minimal: { r: 10, bw: 0, shadow: 'ring' },
-    soft: { r: 20, bw: 1, shadow: 'soft', pill: true },
-    glass: { r: 16, bw: 1, shadow: 'soft', glass: true },
-    terminal: { r: 0, bw: 1, shadow: 'none', prompt: true },
-    retro: { r: 0, bw: 2, shadow: 'hard-accent', upper: true },
-    win95: { r: 0, bw: 2, shadow: 'bevel', win: true },
-    brutalist: { r: 0, bw: 3, shadow: 'hard', heavy: true },
-    swiss: { r: 0, bw: 0, shadow: 'none', rule: true, upper: true },
-    academic: { r: 2, bw: 1, shadow: 'none', caps: true },
-    cyberpunk: { r: 2, bw: 1, shadow: 'neon', upper: true },
-  };
+  const TRAITS = globalThis.CFM_LOOKS ? globalThis.CFM_LOOKS.TRAITS : {};
 
-  const isDark = () => (s.theme === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : s.theme === 'dark');
+
+  const isDark = () => APP.isDark(s, matchMedia('(prefers-color-scheme: dark)').matches, PAL);
+  const tokensNow = (accent) => PAL.tokens(s.palette, isDark(), accent, { variant: s.variant, custom: s.custom });
   const lang = () => I18N.resolve(s.uiLang);
   const fontLabel = (id) => (lang() === 'pt' ? LOOKS.FONTS[id].label : LOOKS.FONTS[id].en || LOOKS.FONTS[id].label);
   let s = { ...D };
@@ -70,44 +56,30 @@
   }
 
   function renderStyles() {
-    const box = $('styles');
-    box.textContent = '';
-    for (const id of LOOKS.styleIds) {
-      const st = LOOKS.STYLES[id];
-      const t = PAL.tokens(st.palette, isDark(), '');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.role = 'radio';
-      b.className = 'style-tile' + (s.style === id ? ' on' : '');
-      b.setAttribute('aria-checked', String(s.style === id));
-      b.title = LOOKS.styleDesc(id, lang());
-      const tr = TRAITS[id] || TRAITS.hiraku;
-      const mini = document.createElement('span');
-      mini.className = 'style-mini';
-      mini.style.cssText = `background:${t['--bg']};border-radius:${Math.min(tr.r, 8)}px`;
-      const card = document.createElement('i');
-      card.style.cssText = `background:${t['--surface']};border:${Math.min(tr.bw, 2)}px solid ${tr.heavy ? t['--text'] : t['--border']};border-radius:${Math.min(tr.r, 6)}px`;
-      const bar = document.createElement('b');
-      bar.style.background = t['--cfm-accent'];
-      card.append(bar);
-      mini.append(card);
-      const name = document.createElement('span');
-      name.className = 'style-name';
-      name.textContent = LOOKS.styleName(id, lang());
-      b.append(mini, name);
-      // escolher a interface aplica a paleta e as fontes sugeridas (dá para trocar depois)
-      b.addEventListener('click', () => {
-        save({ style: id, palette: st.palette, font: st.font, codeFont: st.code });
-        renderLooks();
-      });
-      box.append(b);
+    // a grade completa fica na página de Aparência; aqui, uma lista por grupos
+    const sel = $('styleSel');
+    sel.textContent = '';
+    const groups = {};
+    for (const id of LOOKS.styleIds) (groups[LOOKS.STYLES[id].group] ||= []).push(id);
+    for (const [g, name] of Object.entries(LOOKS.GROUPS)) {
+      if (!groups[g]) continue;
+      const og = document.createElement('optgroup');
+      og.label = name[lang() === 'pt' ? 'pt' : 'en'];
+      for (const id of groups[g]) {
+        const o = document.createElement('option');
+        o.value = id;
+        o.textContent = LOOKS.styleName(id, lang());
+        og.append(o);
+      }
+      sel.append(og);
     }
+    sel.value = s.style;
     $('styleDesc').textContent = LOOKS.styleDesc(s.style, lang());
   }
 
   function renderPreview() {
     const el = $('preview');
-    const t = PAL.tokens(s.palette, isDark(), s.accent);
+    const t = tokensNow(s.accent);
     const tr = TRAITS[s.style] || TRAITS.hiraku;
     for (const [k, v] of Object.entries(t)) el.style.setProperty(k, v);
     const ui = LOOKS.FONTS[s.font] || LOOKS.FONTS.system;
@@ -126,7 +98,7 @@
   function renderLooks() {
     if (!PAL || !LOOKS) return;
     renderStyles();
-    fillSelect($('palette'), PAL.ids.map((id) => [id, PAL.PALETTES[id].name]), s.palette);
+    fillSelect($('palette'), [...PAL.ids.map((id) => [id, PAL.paletteName(id, lang())]), ...(s.custom ? [['custom', T('apCustomPalette')]] : [])], s.palette);
     const ui = Object.keys(LOOKS.FONTS).filter((id) => !LOOKS.CODE_FONTS.includes(id) || id === 'jetbrains' || id === 'plexmono');
     fillSelect($('font'), ui.map((id) => [id, fontLabel(id)]), s.font);
     fillSelect($('codeFont'), LOOKS.CODE_FONTS.map((id) => [id, fontLabel(id)]), s.codeFont);
@@ -151,7 +123,7 @@
     const box = $('swatches');
     box.textContent = '';
     // primeira opção: a cor da própria paleta
-    const pal = PAL ? PAL.tokens(s.palette, isDark(), '')['--cfm-accent'] : '#ee3d8b';
+    const pal = PAL ? tokensNow('')['--cfm-accent'] : '#ee3d8b';
     const auto = document.createElement('button');
     auto.type = 'button';
     auto.className = 'swatch is-auto' + (!s.accent ? ' on' : '');
@@ -214,6 +186,18 @@
       });
     }
 
+    $('styleSel').addEventListener('change', (e) => {
+      const st = LOOKS.STYLES[e.target.value];
+      if (!st) return;
+      // escolher a interface aplica a paleta e as fontes sugeridas (dá para trocar depois)
+      save({ style: e.target.value, palette: st.palette, font: st.font, codeFont: st.code });
+      renderLooks();
+      renderSwatches();
+    });
+    $('openAppearance').addEventListener('click', () => {
+      ext.runtime.openOptionsPage();
+      window.close();
+    });
     $('palette').addEventListener('change', (e) => {
       save({ palette: e.target.value });
       renderSwatches();
@@ -230,7 +214,7 @@
 
     // copiar/colar a aparência (para compartilhar um tema)
     $('copyLook').addEventListener('click', async () => {
-      const look = Object.fromEntries(LOOK_KEYS.map((k) => [k, s[k]]));
+      const look = APP.pick(s);
       try {
         await navigator.clipboard.writeText(JSON.stringify(look));
         setStatus(T('lookCopied'), 'ok');
@@ -251,13 +235,7 @@
         setStatus(T('lookInvalid'), 'err');
         return;
       }
-      const patch = {};
-      for (const k of LOOK_KEYS) if (look && typeof look[k] === typeof D[k]) patch[k] = look[k];
-      if (patch.style && !LOOKS.STYLES[patch.style]) delete patch.style;
-      if (patch.palette && !PAL.PALETTES[patch.palette]) delete patch.palette;
-      if (patch.font && !LOOKS.FONTS[patch.font]) delete patch.font;
-      if (patch.codeFont && !LOOKS.CODE_FONTS.includes(patch.codeFont)) delete patch.codeFont;
-      if ('accent' in patch && patch.accent && !/^#[0-9a-f]{6}$/i.test(patch.accent)) delete patch.accent;
+      const patch = APP.sanitize(look, { PAL, LOOKS });
       if (!Object.keys(patch).length) {
         setStatus(T('lookInvalid'), 'err');
         return;

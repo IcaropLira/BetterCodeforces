@@ -5,12 +5,13 @@ _Última atualização: 2026-12-02 · English: [PRIVACY.md](PRIVACY.md)_
 O Hiraku Codeforces é uma extensão de navegador que muda o visual do Codeforces e pode traduzir enunciados de problemas. Esta política explica o que ela faz com os seus dados. Resumindo: **o desenvolvedor não coleta nada.** Não há servidor, conta, análise de uso nem rastreamento.
 
 ## O que fica no seu dispositivo
-- **Configurações** (tema, estilo da interface, paleta, cor de destaque, fontes, tamanho do texto, idioma de tradução, serviço, idioma da interface, traduzir automaticamente, anti-spoiler, esconder resolvidos, organização, modo do heatmap, opções do "quem você conhece") ficam no armazenamento da extensão (`storage.local`).
+- **Configurações** (tema, estilo da interface, paleta, cores personalizadas, cor de destaque, fontes, opções de layout e componentes, atalhos, perfis de aparência salvos, tamanho do texto, idioma de tradução, serviço, idioma da interface, traduzir automaticamente, anti-spoiler, esconder resolvidos, organização, modo do heatmap, opções do "quem você conhece") ficam no armazenamento da extensão (`storage.local`).
 - **Sua chave de API do DeepL**, se você optar pelo DeepL, fica no mesmo lugar. Ela só sai do navegador para autenticar pedidos ao DeepL (veja abaixo).
 - **Um cache de traduções** (trechos traduzidos, por até 21 dias / 1.000 itens) e um **cache de ícones** (se um ícone pequeno precisa de ajuste no tema escuro) ficam guardados localmente para não repetir trabalho.
 
 - **Uma cópia das configurações no armazenamento local da página do codeforces.com** (`hiraku:boot`), para que o tema e as opções valham já na primeira pintura, sem piscar. Ela nunca inclui a sua chave do DeepL nem qualquer outro segredo. A logo do Codeforces recolorida para o tema escuro também fica guardada ali (`hiraku:brand`).
 - **As fontes** vêm dentro da extensão; nada é baixado de serviços de fontes.
+- **Arquivos de tema** que você exporta são gerados no navegador e salvos direto no seu computador; os importados são lidos localmente e só opções de aparência conhecidas são aproveitadas.
 
 Você pode apagar tudo isso a qualquer momento desinstalando a extensão ou limpando os dados dela.
 

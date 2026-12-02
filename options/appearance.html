@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hiraku Codeforces — Appearance</title>
+  <link rel="stylesheet" href="appearance.css">
+</head>
+<body>
+  <header class="ap-top">
+    <img class="ap-logo" src="../icons/logo.svg" alt="" width="40" height="40">
+    <div class="ap-titles">
+      <h1 data-i18n="apTitle">Appearance</h1>
+      <p class="ap-tag">Hiraku Codeforces</p>
+    </div>
+    <div class="ap-top-actions">
+      <div class="seg" id="topTheme" role="group" data-i18n-aria="theme"></div>
+      <label class="switch" data-i18n-title="toggleTitle">
+        <input id="enabled" type="checkbox">
+        <span></span>
+      </label>
+    </div>
+  </header>
+
+  <div class="ap-shell">
+    <nav class="ap-nav" id="nav" aria-label="Sections"></nav>
+
+    <main class="ap-main" id="main"></main>
+
+    <aside class="ap-preview" aria-label="Preview">
+      <div class="ap-pv-head">
+        <span class="ap-pv-title" data-i18n="apPreview">Preview</span>
+        <div class="seg small" id="pvPage" role="group"></div>
+      </div>
+      <div class="ap-pv-frame" id="pvFrame">
+        <iframe id="pv" src="preview.html?page=problem" title="Preview" tabindex="-1"></iframe>
+      </div>
+      <p class="ap-pv-note" data-i18n="apPreviewNote">The preview uses the same styles as Codeforces. Changes are saved and applied to open tabs right away.</p>
+    </aside>
+  </div>
+
+  <div class="ap-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="../shared/palettes.js"></script>
+  <script src="../shared/looks.js"></script>
+  <script src="../shared/appearance.js"></script>
+  <script src="appearance.js"></script>
+</body>
+</html>

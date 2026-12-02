@@ -190,7 +190,7 @@
    * tinta com alfa parcial (sem contorno cinza em volta das letras) e a tinta escura
    * resultante é clareada mantendo a matiz.
    */
-  function logoPixel(data, p, a, target) {
+  function logoPixel(data, p, a, target, light) {
     const r = data[p], g = data[p + 1], b = data[p + 2];
     if (chroma({ r, g, b }) >= 120) return; // cor viva: intacta
     const k = Math.max(255 - r, 255 - g, 255 - b) / 255; // quanto o pixel "não é branco"
@@ -201,7 +201,8 @@
     const pure = { r: 255 - (255 - r) / k, g: 255 - (255 - g) / k, b: 255 - (255 - b) / k };
     const { h: hue, s, l } = rgbToHsl(pure);
     const dark = 1 - smooth(0.3, 0.42, l); // 1 = tinta escura, 0 = cor clara
-    const lit = s < 0.12 ? target : hslToRgb(hue, s, Math.min(0.9, Math.max(0.68, 1 - l)));
+    // no claro a tinta escura fica escura (só o preto vira a cor de texto da paleta)
+    const lit = s < 0.12 ? target : light ? pure : hslToRgb(hue, s, Math.min(0.9, Math.max(0.68, 1 - l)));
     data[p] = Math.round(pure.r * (1 - dark) + lit.r * dark);
     data[p + 1] = Math.round(pure.g * (1 - dark) + lit.g * dark);
     data[p + 2] = Math.round(pure.b * (1 - dark) + lit.b * dark);
@@ -222,9 +223,9 @@
    *
    * `ink` = cor do texto quando a tinta é cinza/preta (padrão: texto do tema escuro).
    */
-  function recolorBrand(data, w, h, mode, ink) {
+  function recolorBrand(data, w, h, mode, ink, light = false) {
     if (!w || !h || data.length < w * h * 4) return data;
-    const target = ink || { r: 236, g: 230, b: 247 }; // --text do tema escuro
+    const target = ink || (light ? { r: 29, g: 21, b: 48 } : { r: 236, g: 230, b: 247 }); // --text do tema
     const n = w * h;
     const backdrop = (i) => {
       const a = data[i * 4 + 3];
@@ -281,7 +282,7 @@
       let a = data[p + 3];
       if (!a) continue;
       if (mode === 'logo') {
-        logoPixel(data, p, a, target);
+        logoPixel(data, p, a, target, light);
         continue;
       }
       if (fringe[i]) {

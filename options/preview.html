@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-cfm="on">
+<head>
+  <meta charset="utf-8">
+  <title>Hiraku Codeforces — preview</title>
+  <!-- prévia de verdade: o mesmo CSS que vai para o Codeforces, sobre uma página de mentira -->
+  <link rel="stylesheet" href="preview-base.css">
+  <link rel="stylesheet" href="../content/theme.css">
+  <link rel="stylesheet" href="../content/styles.css">
+  <link rel="stylesheet" href="../content/options.css">
+</head>
+<body>
+  <div id="header">
+    <a class="home" href="#" tabindex="-1"><span class="pv-wordmark"><i></i><i></i><i></i><b>Codeforces</b></span></a>
+    <div class="lang-chooser"><span>EN</span> <span>RU</span>
+      <div class="enter-exit"><a href="#" tabindex="-1">tourist</a> | <a href="#" tabindex="-1">Logout</a></div>
+    </div>
+  </div>
+  <div class="menu-box">
+    <div class="menu-list-container">
+      <ul class="menu-list main-menu-list">
+        <li><a href="#" tabindex="-1">HOME</a></li>
+        <li><a href="#" tabindex="-1">TOP</a></li>
+        <li><a href="#" tabindex="-1">CONTESTS</a></li>
+        <li><a href="#" tabindex="-1">GYM</a></li>
+        <li class="current"><a href="#" tabindex="-1">PROBLEMSET</a></li>
+        <li><a href="#" tabindex="-1">GROUPS</a></li>
+        <li><a href="#" tabindex="-1">RATING</a></li>
+        <li><a href="#" tabindex="-1">ANALYTICS</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="body">
+    <div id="sidebar">
+      <div class="roundbox sidebox">
+        <div class="caption titled">→ Problem tags</div>
+        <div class="pv-tags">
+          <span class="tag-box">dp</span><span class="tag-box">greedy</span><span class="tag-box">graphs</span><span class="tag-box">*1600</span>
+        </div>
+      </div>
+      <div class="roundbox sidebox">
+        <div class="caption titled">→ Contest materials</div>
+        <ul class="pv-side-list"><li><a href="#" tabindex="-1">Announcement</a></li><li><a href="#" tabindex="-1">Tutorial</a></li></ul>
+        <p class="pv-side-btn"><input type="submit" value="Submit" tabindex="-1"></p>
+      </div>
+    </div>
+
+    <div id="pageContent" class="content-with-sidebar">
+      <div class="second-level-menu">
+        <ul class="second-level-menu-list">
+          <li class="current selectedLava"><a href="#" tabindex="-1">PROBLEMS</a></li>
+          <li><a href="#" tabindex="-1">SUBMIT</a></li>
+          <li><a href="#" tabindex="-1">STATUS</a></li>
+          <li><a href="#" tabindex="-1">STANDINGS</a></li>
+        </ul>
+      </div>
+
+      <!-- página: problema -->
+      <div class="pv-page" data-page="problem">
+        <div class="problemindexholder"><div class="ttypography"><div class="problem-statement">
+          <div class="header">
+            <div class="title">A. Stair, Peak, or Neither?</div>
+            <div class="time-limit"><div class="property-title">time limit per test</div>1 second</div>
+            <div class="memory-limit"><div class="property-title">memory limit per test</div>256 megabytes</div>
+          </div>
+          <div class="legend">
+            <p>You are given three digits <i class="tex-span">a</i>, <i class="tex-span">b</i> and <i class="tex-span">c</i>. Determine whether they form a <b>stair</b>, a <b>peak</b>, or neither.</p>
+            <p>A stair satisfies <i class="tex-span">a &lt; b &lt; c</i>. A peak satisfies <i class="tex-span">a &lt; b &gt; c</i>. See <a href="#" tabindex="-1">the notes</a> for details.</p>
+          </div>
+          <div class="input-specification"><div class="section-title">Input</div><p>The first line contains an integer <i class="tex-span">t</i> (<i class="tex-span">1 ≤ t ≤ 1000</i>) — the number of test cases.</p></div>
+          <div class="output-specification"><div class="section-title">Output</div><p>For each test case, print <tt>STAIR</tt>, <tt>PEAK</tt> or <tt>NONE</tt>.</p></div>
+          <div class="sample-tests"><div class="section-title">Example</div>
+            <div class="sample-test">
+              <div class="input"><div class="title">Input</div><pre>3
+1 2 3
+3 2 1
+1 5 3</pre></div>
+              <div class="output"><div class="title">Output</div><pre>STAIR
+NONE
+PEAK</pre></div>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+
+      <!-- página: lista de problemas -->
+      <div class="pv-page" data-page="problemset" hidden>
+        <div class="datatable"><table class="problems">
+          <tr><th class="id">#</th><th>Name</th><th>Rating</th><th>Solved</th></tr>
+          <tr class="accepted-problem"><td class="id left"><a href="#" tabindex="-1">2132A</a></td><td><a href="#" tabindex="-1">Stair, Peak, or Neither?</a><div class="pv-row-tags"><span class="tag-box">implementation</span></div></td><td>800</td><td class="act">x41233</td></tr>
+          <tr class="accepted-problem"><td class="id left"><a href="#" tabindex="-1">2132B</a></td><td><a href="#" tabindex="-1">The Secret Number</a><div class="pv-row-tags"><span class="tag-box">math</span></div></td><td>1000</td><td class="act">x30112</td></tr>
+          <tr class="rejected-problem"><td class="id left"><a href="#" tabindex="-1">2132C</a></td><td><a href="#" tabindex="-1">Card Game</a><div class="pv-row-tags"><span class="tag-box">greedy</span><span class="tag-box">sortings</span></div></td><td>1400</td><td class="act">x12872</td></tr>
+          <tr><td class="id left"><a href="#" tabindex="-1">2132D</a></td><td><a href="#" tabindex="-1">From 1 to Infinity</a><div class="pv-row-tags"><span class="tag-box">binary search</span></div></td><td>1600</td><td class="act">x6420</td></tr>
+          <tr><td class="id left"><a href="#" tabindex="-1">2132E</a></td><td><a href="#" tabindex="-1">Arithmetics Competition</a><div class="pv-row-tags"><span class="tag-box">dp</span></div></td><td>2000</td><td class="act">x2119</td></tr>
+          <tr><td class="id left"><a href="#" tabindex="-1">2132F</a></td><td><a href="#" tabindex="-1">Rada and the Chamomile Valley</a><div class="pv-row-tags"><span class="tag-box">graphs</span></div></td><td>2400</td><td class="act">x803</td></tr>
+        </table></div>
+      </div>
+
+      <!-- página: standings -->
+      <div class="pv-page" data-page="contest" hidden>
+        <div class="datatable"><table class="standings">
+          <tr><th>#</th><th>Who</th><th>=</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+          <tr><td>1</td><td><a class="rated-user user-legendary" href="#" tabindex="-1">tourist</a></td><td>4</td><td class="pv-ac">+</td><td class="pv-ac">+</td><td class="pv-ac">+1</td><td class="pv-ac">+</td></tr>
+          <tr><td>2</td><td><a class="rated-user user-red" href="#" tabindex="-1">Benq</a></td><td>4</td><td class="pv-ac">+</td><td class="pv-ac">+</td><td class="pv-ac">+</td><td class="pv-ac">+2</td></tr>
+          <tr><td>3</td><td><a class="rated-user user-orange" href="#" tabindex="-1">ecnerwala</a></td><td>3</td><td class="pv-ac">+</td><td class="pv-ac">+</td><td class="pv-ac">+</td><td class="pv-wa">−3</td></tr>
+          <tr><td>4</td><td><a class="rated-user user-violet" href="#" tabindex="-1">icaro.lira</a></td><td>2</td><td class="pv-ac">+</td><td class="pv-ac">+1</td><td class="pv-wa">−1</td><td></td></tr>
+          <tr><td>5</td><td><a class="rated-user user-blue" href="#" tabindex="-1">someone</a></td><td>1</td><td class="pv-ac">+</td><td class="pv-wa">−2</td><td></td><td></td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer">Codeforces · prévia do Hiraku</div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/palettes.js"></script>
+  <script src="../shared/looks.js"></script>
+  <script src="../shared/appearance.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
