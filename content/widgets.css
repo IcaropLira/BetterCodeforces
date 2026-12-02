@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Hiraku Codeforces — blocos arrastáveis (content/widgets.js)
+   ========================================================================== */
+
+/* a barra lateral vira coluna flex: a ordem sai do `order` de cada caixa */
+#sidebar[data-cfm-w-scope] { display: flex; flex-direction: column; }
+#sidebar[data-cfm-w-scope] > * { flex: none; }
+#sidebar[data-cfm-w-scope] > :not(.roundbox, .cfm-w-open) { order: 9998; }
+#sidebar[data-cfm-w-scope] > .cfm-w-open { order: 9999; }
+
+[data-cfm-w-hidden] { display: none !important; }
+[data-cfm-w-collapsed] > :not(.caption, .titled, header, .cfm-sb-title, .cfm-w-bar) { display: none !important; }
+[data-cfm-w-collapsed] > :is(.caption, .titled, header) { border-bottom: 0 !important; margin-bottom: 0 !important; }
+#sidebar [data-cfm-w-pinned] {
+  position: sticky;
+  top: calc(var(--cfm-sticky-top, 0px) + 10px);
+  z-index: 5;
+}
+
+/* botão discreto no fim da barra lateral */
+#sidebar .cfm-w-open.cfm-w-open {
+  align-self: center;
+  margin: 4px 0 16px;
+  padding: 4px 10px;
+  border: 1px dashed var(--border, #c9c9c9) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--muted, #777) !important;
+  font: 500 11.5px var(--cfm-font, system-ui, sans-serif) !important;
+  cursor: pointer;
+  opacity: 0.7;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+#sidebar .cfm-w-open.cfm-w-open:is(:hover, :focus-visible) { opacity: 1; color: var(--cfm-accent, #ee3d8b) !important; border-color: currentColor !important; }
+
+/* ---------- modo de organizar ---------- */
+html[data-cfm-w-edit] [data-cfm-w] {
+  outline: 2px dashed color-mix(in srgb, var(--cfm-accent, #ee3d8b) 55%, transparent);
+  outline-offset: 2px;
+}
+html[data-cfm-w-edit] [data-cfm-w-hidden] {
+  display: block !important;
+  opacity: 0.45;
+}
+html[data-cfm-w-edit] .cfm-an-card[data-cfm-w-hidden] { display: block !important; }
+html[data-cfm-w-edit] #sidebar [data-cfm-w-pinned] { position: relative; top: 0; }
+.cfm-w-dragging { opacity: 0.4; }
+.cfm-w-drop-before { box-shadow: 0 -4px 0 var(--cfm-accent, #ee3d8b) !important; }
+.cfm-w-drop-after { box-shadow: 0 4px 0 var(--cfm-accent, #ee3d8b) !important; }
+.cfm-an-grid .cfm-w-drop-before { box-shadow: -4px 0 0 var(--cfm-accent, #ee3d8b) !important; }
+.cfm-an-grid .cfm-w-drop-after { box-shadow: 4px 0 0 var(--cfm-accent, #ee3d8b) !important; }
+
+.cfm-w-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cfm-accent, #ee3d8b) 12%, var(--surface, #fff));
+  font: 500 12px var(--cfm-font, system-ui, sans-serif);
+}
+html[data-cfm-w-edit] .cfm-w-bar.cfm-w-bar button.cfm-w-b {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--border, #ccc) !important;
+  border-radius: 6px !important;
+  background: var(--surface, #fff) !important;
+  color: var(--text, #222) !important;
+  font: inherit !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+html[data-cfm-w-edit] .cfm-w-bar.cfm-w-bar button.cfm-w-b:disabled { opacity: 0.35; cursor: default; }
+html[data-cfm-w-edit] .cfm-w-bar.cfm-w-bar button.cfm-w-b:is(.on, [aria-pressed="true"]) { border-color: var(--cfm-accent, #ee3d8b) !important; color: var(--cfm-accent, #ee3d8b) !important; }
+.cfm-w-bar .cfm-w-handle { cursor: grab; font-size: 15px; }
+.cfm-w-bar .cfm-w-handle:active { cursor: grabbing; }
+.cfm-w-bar .cfm-w-vis { margin-left: auto; }
+
+.cfm-w-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 2147483600;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--text, #222);
+  font: 500 13px var(--cfm-font, system-ui, sans-serif);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+html[data-cfm-w-edit] .cfm-w-banner.cfm-w-banner button.cfm-w-b {
+  padding: 6px 12px;
+  border: 1px solid var(--border, #ccc) !important;
+  border-radius: 999px !important;
+  background: var(--surface, #fff) !important;
+  color: var(--text, #222) !important;
+  font: 600 12.5px var(--cfm-font, system-ui, sans-serif) !important;
+  cursor: pointer;
+}
+html[data-cfm-w-edit] .cfm-w-banner.cfm-w-banner button.cfm-w-b.primary {
+  border-color: transparent !important;
+  background: var(--cfm-accent, #ee3d8b) !important;
+  color: var(--cfm-on-accent, #fff) !important;
+}
+@media (prefers-reduced-motion: reduce) { .cfm-w-bar, .cfm-w-banner { transition: none; } }

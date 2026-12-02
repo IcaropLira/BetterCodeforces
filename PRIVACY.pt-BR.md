@@ -5,7 +5,7 @@ _Última atualização: 2026-12-02 · English: [PRIVACY.md](PRIVACY.md)_
 O Hiraku Codeforces é uma extensão de navegador que muda o visual do Codeforces e pode traduzir enunciados de problemas. Esta política explica o que ela faz com os seus dados. Resumindo: **o desenvolvedor não coleta nada.** Não há servidor, conta, análise de uso nem rastreamento.
 
 ## O que fica no seu dispositivo
-- **Configurações** (tema, estilo da interface, paleta, cores personalizadas, cor de destaque, fontes, opções de layout e componentes, atalhos, perfis de aparência salvos, tamanho do texto, idioma de tradução, serviço, idioma da interface, traduzir automaticamente, anti-spoiler, esconder resolvidos, organização, modo do heatmap, opções do "quem você conhece") ficam no armazenamento da extensão (`storage.local`).
+- **Configurações** (tema, estilo da interface, paleta, cores personalizadas, cor de destaque, fontes, opções de layout e componentes, atalhos, organização dos blocos, perfis de aparência salvos, tamanho do texto, idioma de tradução, serviço, idioma da interface, traduzir automaticamente, anti-spoiler, esconder resolvidos, organização, modo do heatmap, opções do "quem você conhece") ficam no armazenamento da extensão (`storage.local`).
 - **Sua chave de API do DeepL**, se você optar pelo DeepL, fica no mesmo lugar. Ela só sai do navegador para autenticar pedidos ao DeepL (veja abaixo).
 - **Um cache de traduções** (trechos traduzidos, por até 21 dias / 1.000 itens) e um **cache de ícones** (se um ícone pequeno precisa de ajuste no tema escuro) ficam guardados localmente para não repetir trabalho.
 

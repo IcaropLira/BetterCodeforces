@@ -95,3 +95,11 @@ test('"Codeforces original" no claro desliga o visual; paleta personalizada deci
   assert.equal(APP.isDark({ theme: 'light', palette: 'custom', custom: { bg: '#000000', surface: '#111111', text: '#ffffff' } }, false, PAL), true);
   assert.equal(APP.isDark({ theme: 'auto', palette: 'nord' }, true, PAL), true);
 });
+
+test('sanitize: organização dos blocos só com escopos e ids válidos', () => {
+  const out = APP.sanitize({ widgets: { 'sidebar:problem': { order: ['people', 'c-problem-tags', '<img src=x>'], hidden: ['contest'] }, evil: { order: ['x'] }, 'analytics:overview': { pinned: 'no' } } }, { PAL, LOOKS });
+  assert.deepEqual(out.widgets, { 'sidebar:problem': { order: ['people', 'c-problem-tags'], hidden: ['contest'], collapsed: [], pinned: [] } });
+  assert.equal(APP.sanitize({ widgets: null }, { PAL, LOOKS }).widgets, null);
+  assert.ok(APP.LOOK_KEYS.includes('widgets'), 'vai junto nos temas e perfis');
+  assert.ok(!APP.LOOK_KEYS.includes('keys'), 'atalhos não viajam nos temas');
+});

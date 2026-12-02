@@ -5,7 +5,7 @@ _Last updated: 2026-12-02 · Português: [PRIVACY.pt-BR.md](PRIVACY.pt-BR.md)_
 Hiraku Codeforces is a browser extension that changes how Codeforces looks and can translate problem statements. This policy explains what it does with your data. The short version: **the developer collects nothing.** There is no server, no account, no analytics and no tracking.
 
 ## What stays on your device
-- **Settings** (theme, interface style, palette, custom colors, accent color, fonts, layout and component options, shortcuts, saved appearance profiles, text size, translation language, service, interface language, auto-translate, anti-spoiler, hide solved, organization, heatmap mode, people-you-know options) are stored in the browser's extension storage (`storage.local`).
+- **Settings** (theme, interface style, palette, custom colors, accent color, fonts, layout and component options, keyboard shortcuts, block layouts, saved appearance profiles, text size, translation language, service, interface language, auto-translate, anti-spoiler, hide solved, organization, heatmap mode, people-you-know options) are stored in the browser's extension storage (`storage.local`).
 - **Your DeepL API key**, if you choose to use DeepL, is stored in the same place. It never leaves your browser except to authenticate requests to DeepL (see below).
 - **A translation cache** (translated text snippets, up to 21 days / 1,000 entries) and an **icon cache** (whether a small icon needs adjusting for the dark theme) are stored locally to avoid repeating work.
 

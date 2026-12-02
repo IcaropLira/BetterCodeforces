@@ -49,7 +49,10 @@
     zen: false,             // modo zen: esconde sidebar, rodapé e distrações
     readingAuto: false,     // abrir problemas já no modo leitura
     pageStyles: null,       // interface por página { problem, problemset, contest, profile, analytics, blog }
-    shortcuts: true,        // atalhos Alt+Shift+…
+    shortcuts: true,        // atalhos de teclado na página (shared/shortcuts.js)
+    keys: null,             // atalhos personalizados { ação: 'Shift+Z' | 'G P' | '' }
+    widgetsButton: true,    // botão "Organizar blocos" no fim da barra lateral
+    widgets: null,          // organização dos blocos { escopo: { order, hidden, collapsed, pinned } }
     profiles: null,         // perfis de aparência salvos { nome: { ...aparência } }
   };
 

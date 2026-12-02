@@ -244,9 +244,10 @@ ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
-// Atalho de teclado (Alt+Shift+T por padrão; o usuário pode mudar no navegador).
+// Atalho global de tradução: sem tecla padrão (Alt+Shift+T é do Chrome); quem quiser define
+// em chrome://extensions/shortcuts. Na página, o atalho configurável fica no content script.
 ext.commands?.onCommand.addListener(async (command) => {
-  if (command !== 'toggle-translate') return;
+  if (command !== 'translate') return;
   try {
     const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
     if (tab?.id != null) await ext.tabs.sendMessage(tab.id, { type: 'cfm-toggle' });

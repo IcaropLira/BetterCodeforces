@@ -27,7 +27,7 @@
     pageWidth: ['default', 'narrow', 'wide', 'full'],
     statementWidth: ['auto', 'narrow', 'medium', 'wide'],
   };
-  const BOOLS = ['stickyHead', 'stickyNav', 'motion', 'blur', 'bgEffects', 'zen', 'readingAuto', 'shortcuts'];
+  const BOOLS = ['stickyHead', 'stickyNav', 'motion', 'blur', 'bgEffects', 'zen', 'readingAuto', 'shortcuts', 'widgetsButton'];
   // [padrão, mínimo, máximo]
   const NUMBERS = {
     fontSize: [16, 12, 24],
@@ -38,7 +38,7 @@
   const PAGE_KINDS = ['problem', 'problemset', 'contest', 'profile', 'analytics', 'blog'];
   // tudo o que um tema/perfil carrega (nada de tradução, chaves ou recursos)
   const LOOK_KEYS = ['style', 'palette', 'theme', 'variant', 'accent', 'custom', 'font', 'headFont', 'codeFont',
-    ...Object.keys(NUMBERS), ...Object.keys(CHOICES).filter((k) => k !== 'theme'), ...BOOLS.filter((k) => k !== 'shortcuts'), 'pageStyles'];
+    ...Object.keys(NUMBERS), ...Object.keys(CHOICES).filter((k) => k !== 'theme'), ...BOOLS.filter((k) => k !== 'shortcuts' && k !== 'widgetsButton'), 'pageStyles', 'widgets'];
   const LOOK_SET = [...new Set(LOOK_KEYS)];
 
   const HEX = /^#[0-9a-f]{6}$/i;
@@ -161,7 +161,22 @@
       for (const k of PAGE_KINDS) if (typeof src.pageStyles[k] === 'string' && LOOKS.STYLES[src.pageStyles[k]]) ps[k] = src.pageStyles[k];
       out.pageStyles = ps;
     }
+    if (src.widgets === null) out.widgets = null;
+    else if (src.widgets && typeof src.widgets === 'object') out.widgets = sanitizeWidgets(src.widgets);
     return out;
+  }
+
+  /** Organização dos blocos: escopos e ids conhecidos no formato, listas curtas. */
+  function sanitizeWidgets(w) {
+    const out = {};
+    const okId = (x) => typeof x === 'string' && /^[\w\-а-яё]{1,60}$/i.test(x);
+    for (const [scope, l] of Object.entries(w).slice(0, 40)) {
+      if (!/^(sidebar|analytics):[a-z]{0,20}$/.test(scope) || !l || typeof l !== 'object') continue;
+      const one = {};
+      for (const k of ['order', 'hidden', 'collapsed', 'pinned']) one[k] = Array.isArray(l[k]) ? [...new Set(l[k].filter(okId))].slice(0, 60) : [];
+      if (Object.values(one).some((a) => a.length)) out[scope] = one;
+    }
+    return Object.keys(out).length ? out : null;
   }
 
   /** A aparência atual (só as chaves de tema/layout). */
@@ -183,5 +198,5 @@
     return pick(D);
   }
 
-  return { CHOICES, BOOLS, NUMBERS, PAGE_KINDS, LOOK_KEYS: LOOK_SET, pageKind, effectiveStyle, isDark, apply, sanitize, pick, themeFile, defaults };
+  return { CHOICES, BOOLS, NUMBERS, PAGE_KINDS, LOOK_KEYS: LOOK_SET, pageKind, effectiveStyle, isDark, apply, sanitize, sanitizeWidgets, pick, themeFile, defaults };
 });

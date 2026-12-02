@@ -88,6 +88,7 @@
     if (globalThis.CFM_HEATMAP) globalThis.CFM_HEATMAP.update(s, T);
     if (globalThis.CFM_ANALYTICS) globalThis.CFM_ANALYTICS.update(s, T);
     if (globalThis.CFM_SOLVEDBY) globalThis.CFM_SOLVEDBY.update(s, T);
+    if (globalThis.CFM_WIDGETS) globalThis.CFM_WIDGETS.update(s, T);
   }
 
   /* ---------- modo zen, modo leitura e menu fixo ---------- */
@@ -114,7 +115,8 @@
       const exit = document.createElement('button');
       exit.type = 'button';
       exit.textContent = T('modeExit');
-      exit.title = rd ? 'Alt+Shift+R' : 'Alt+Shift+Z';
+      const key = KEYS.bindings(settings.keys)[rd ? 'reading' : 'zen'];
+      exit.title = key ? key.replace(' ', ' → ') : '';
       exit.addEventListener('click', () => (rd ? toggleReading() : toggleZen()));
       pill.append(label, exit);
     }
@@ -136,26 +138,39 @@
   addEventListener('hashchange', () => applySettings()); // /profile/x ↔ #hiraku (interface por página)
   document.addEventListener('DOMContentLoaded', () => syncModes(APP.pageKind(location.pathname, location.hash), reading ?? !!settings.readingAuto));
 
-  // Atalhos (Alt+Shift+…): fora de campos de texto.
+  // Atalhos configuráveis (shared/shortcuts.js): só teclas de página, fora de campos de texto,
+  // sem Ctrl/Alt/⌘ — não brigam com os atalhos do navegador nem do sistema.
+  const KEYS = globalThis.CFM_KEYS;
+  let keyMap = null;
+  let keyMapFrom;
+  const currentKeys = () => {
+    if (keyMapFrom !== settings.keys) {
+      keyMapFrom = settings.keys;
+      keyMap = KEYS.bindings(settings.keys);
+    }
+    return keyMap;
+  };
+  const matchKey = KEYS.createMatcher(currentKeys);
   addEventListener('keydown', (e) => {
-    if (!settings.shortcuts || !e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
+    if (!settings.shortcuts || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    const me = document.querySelector('#header a[href^="/profile/"]');
-    const act = {
-      KeyZ: () => toggleZen(),
-      KeyR: () => APP.pageKind(location.pathname) === 'problem' && toggleReading(),
-      KeyD: () => {
-        const dark = APP.isDark(settings, mq.matches, PAL);
-        ext.storage.local.set({ theme: dark ? 'light' : 'dark' });
-      },
-      KeyP: () => location.assign('/problemset'),
-      KeyA: () => me && location.assign(`${me.getAttribute('href')}#hiraku`),
-      KeyO: () => ext.runtime.sendMessage({ type: 'cfm-open-appearance' }),
-    }[e.code];
-    if (!act) return;
+    const action = matchKey(e);
+    if (!action) return;
     e.preventDefault();
-    act();
+    e.stopPropagation();
+    if (action === 'pending') return; // primeira tecla de uma sequência
+    const me = document.querySelector('#header a[href^="/profile/"]');
+    ({
+      translate: () => toggle(), // sem enunciado na página, não faz nada
+      zen: () => toggleZen(),
+      reading: () => APP.pageKind(location.pathname) === 'problem' && toggleReading(),
+      theme: () => ext.storage.local.set({ theme: APP.isDark(settings, mq.matches, PAL) ? 'light' : 'dark' }),
+      widgets: () => globalThis.CFM_WIDGETS?.toggleEdit(),
+      problemset: () => location.assign('/problemset'),
+      analytics: () => me && location.assign(`${me.getAttribute('href')}#hiraku`),
+      appearance: () => ext.runtime.sendMessage({ type: 'cfm-open-appearance' }),
+    })[action]?.();
   }, true);
 
   // Motor de contraste e tratamento de ícones: só no tema escuro.

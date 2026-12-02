@@ -160,6 +160,24 @@
     box.append(custom);
   }
 
+  /** Atalho de tradução na página (configurável na página de Aparência). */
+  function renderKey() {
+    const K = globalThis.CFM_KEYS;
+    const b = K && s.shortcuts !== false ? K.bindings(s.keys).translate : '';
+    $('tkeyRow').hidden = !b;
+    const box = $('tkey');
+    box.textContent = '';
+    K && K.parts(b).forEach((step, i) => {
+      if (i) box.append(' → ');
+      step.forEach((k, j) => {
+        if (j) box.append('+');
+        const kb = document.createElement('kbd');
+        kb.textContent = k;
+        box.append(kb);
+      });
+    });
+  }
+
   function renderEngine() {
     $('deeplRow').hidden = s.engine !== 'deepl';
   }
@@ -173,6 +191,7 @@
       /* padrões */
     }
 
+    renderKey();
     $('enabled').checked = s.enabled;
     $('enabled').addEventListener('change', (e) => save({ enabled: e.target.checked }));
 

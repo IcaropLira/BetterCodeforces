@@ -328,3 +328,19 @@ kbd {
   font-size: 13px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
+
+/* ---------- atalhos e blocos ---------- */
+.ap-keys { width: 100%; }
+.ap-keys tr + tr td { border-top: 1px solid var(--border); }
+.ap-keys td { padding: 8px 12px 8px 0; }
+.ap-keys tr.rec td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ap-key-cell { min-width: 170px; }
+.ap-key-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.ap-key-actions button.ghost { padding: 4px 10px; font-size: 12px; }
+.ap-kbds { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ap-then { color: var(--muted); font-size: 11.5px; }
+.ap-key-off { color: var(--muted); font-size: 12.5px; }
+.ap-recording { display: inline-flex; flex-direction: column; gap: 4px; color: var(--pk2); font-weight: 600; font-size: 13px; }
+.ap-key-err { color: var(--danger); font-weight: 500; font-size: 12px; max-width: 320px; }
+.ap-steps { margin: 6px 0 4px; padding-left: 20px; line-height: 1.8; }
+.ap-profiles li .ap-hint { flex: 1; }

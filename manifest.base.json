@@ -41,7 +41,8 @@
       "css": [
         "content/theme.css",
         "content/styles.css",
-        "content/options.css"
+        "content/options.css",
+        "content/widgets.css"
       ],
       "js": [
         "shared/defaults.js",
@@ -51,6 +52,7 @@
         "shared/palettes.js",
         "shared/looks.js",
         "shared/appearance.js",
+        "shared/shortcuts.js",
         "shared/tex-protect.js",
         "content/mark.js",
         "content/contrast.js",
@@ -62,16 +64,14 @@
         "content/heatmap.js",
         "content/analytics.js",
         "content/solvedby.js",
+        "content/widgets.js",
         "content/content.js"
       ],
       "run_at": "document_start"
     }
   ],
   "commands": {
-    "toggle-translate": {
-      "suggested_key": {
-        "default": "Alt+Shift+T"
-      },
+    "translate": {
       "description": "__MSG_commandToggle__"
     }
   },

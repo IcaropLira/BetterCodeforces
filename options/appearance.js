@@ -260,12 +260,138 @@
     ];
   }
 
+  /* ---------- atalhos configuráveis ---------- */
+
+  const KEYS = globalThis.CFM_KEYS;
+  let recording = null; // { action, steps, timer, error }
+  const keyLabel = (a) => T(`apKey_${a}`);
+
+  function kbds(binding) {
+    if (!binding) return h('span', { class: 'ap-key-off' }, T('apKeyNone'));
+    return h('span', { class: 'ap-kbds' }, KEYS.parts(binding).map((step, i) => [
+      i ? h('span', { class: 'ap-then' }, T('apKeyThen')) : null,
+      step.map((k, j) => [j ? '+' : null, h('kbd', {}, k)]),
+    ]));
+  }
+
+  /** Grava o atalho de uma ação: uma tecla (com ou sem Shift) ou duas em sequência. */
+  function startRecording(action) {
+    stopRecording();
+    recording = { action, steps: [], timer: 0, error: '' };
+    render();
+  }
+  function stopRecording() {
+    if (recording) clearTimeout(recording.timer);
+    recording = null;
+  }
+  function finishRecording() {
+    if (!recording) return;
+    const { action, steps } = recording;
+    if (!steps.length) return;
+    const candidate = steps.join(' ');
+    const current = KEYS.bindings(s.keys);
+    const next = { ...current, [action]: candidate };
+    const errs = KEYS.validate(next);
+    if (errs[action]) {
+      const other = Object.keys(next).find((a) => a !== action && next[a] && (next[a] === candidate
+        || (errs[action] === 'prefix' && next[a].split(' ')[0] === candidate)
+        || (candidate.includes(' ') && candidate.split(' ')[0] === next[a])));
+      recording.steps = [];
+      recording.error = T(errs[action] === 'duplicate' ? 'apKeyErrDuplicate' : 'apKeyErrPrefix', { a: other ? keyLabel(other) : '?' });
+      render();
+      return;
+    }
+    stopRecording();
+    save({ keys: { ...(s.keys || {}), [action]: candidate } });
+  }
+  addEventListener('keydown', (e) => {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      stopRecording();
+      render();
+      return;
+    }
+    const r = KEYS.fromEvent(e);
+    if (r.mod) return;
+    if (r.error) {
+      recording.error = T(r.error === 'modifier' ? 'apKeyErrModifier' : 'apKeyErrReserved');
+      recording.steps = [];
+      render();
+      return;
+    }
+    recording.steps.push(r.token);
+    recording.error = '';
+    clearTimeout(recording.timer);
+    if (recording.steps.length >= 2) finishRecording();
+    else {
+      recording.timer = setTimeout(finishRecording, KEYS.SEQ_TIMEOUT - 300);
+      render();
+    }
+  }, true);
+
   function secShortcuts() {
-    const keys = [['Alt+Shift+Z', 'apKeyZen'], ['Alt+Shift+R', 'apKeyReading'], ['Alt+Shift+D', 'apKeyTheme'], ['Alt+Shift+P', 'apKeyProblemset'], ['Alt+Shift+A', 'apKeyAnalytics'], ['Alt+Shift+O', 'apKeyAppearance'], ['Alt+Shift+T', 'apKeyTranslate']];
+    const map = KEYS.bindings(s.keys);
+    const saved = s.keys && typeof s.keys === 'object' ? s.keys : {};
+    const isChrome = !ext.runtime.getURL('').startsWith('moz-extension:');
     return [
       row(T('apShortcutsOn'), toggle('shortcuts')),
-      h('table', { class: 'ap-keys' }, h('tbody', {}, keys.map(([k, l]) => h('tr', {}, h('td', {}, k.split('+').map((x, i) => [i ? '+' : null, h('kbd', {}, x)])), h('td', {}, T(l)))))),
       h('p', { class: 'ap-hint' }, T('apShortcutsHint')),
+      h('table', { class: 'ap-keys' }, h('tbody', {}, Object.keys(KEYS.ACTIONS).map((a) => {
+        const rec = recording && recording.action === a;
+        return h('tr', { class: rec ? 'rec' : '' },
+          h('td', {}, keyLabel(a)),
+          h('td', { class: 'ap-key-cell' }, rec
+            ? h('span', { class: 'ap-recording', role: 'status', 'aria-live': 'polite' },
+                recording.steps.length ? kbds(recording.steps.join(' ')) : T('apKeyPress'),
+                recording.error ? h('small', { class: 'ap-key-err' }, recording.error) : null)
+            : kbds(map[a])),
+          h('td', { class: 'ap-key-actions' },
+            rec
+              ? h('button', { type: 'button', class: 'ghost', onclick: () => { stopRecording(); render(); } }, T('apKeyCancel'))
+              : h('button', { type: 'button', class: 'ghost', 'data-fk': `key-${a}`, onclick: () => startRecording(a) }, T('apKeyChange')),
+            !rec && map[a] ? h('button', { type: 'button', class: 'ghost', onclick: () => save({ keys: { ...saved, [a]: '' } }) }, T('apKeyOff')) : null,
+            !rec && a in saved ? h('button', { type: 'button', class: 'ghost', onclick: () => { const k = { ...saved }; delete k[a]; save({ keys: Object.keys(k).length ? k : null }); } }, T('apKeyDefault')) : null));
+      }))),
+      h('p', { class: 'ap-hint' }, T('apKeyRules')),
+      h('h3', {}, T('apKeyGlobal')),
+      h('p', { class: 'ap-hint' }, T(isChrome ? 'apKeyGlobalChrome' : 'apKeyGlobalFirefox')),
+      isChrome ? h('div', { class: 'ap-actions' }, h('button', { type: 'button', class: 'ghost', onclick: () => ext.tabs.create({ url: 'chrome://extensions/shortcuts' }) }, T('apKeyOpenChrome'))) : null,
+    ];
+  }
+
+  /* ---------- blocos arrastáveis ---------- */
+
+  function scopeLabel(scope) {
+    const [where, kind] = scope.split(':');
+    if (where === 'analytics') {
+      const tab = { overview: 'anOverview', skills: 'anTabSkills', contests: 'anTabContests', activity: 'anTabActivity' }[kind];
+      return `Hiraku Analytics · ${tab ? T(tab) : kind}`;
+    }
+    const page = APP.PAGE_KINDS.includes(kind) ? T(`apPage_${kind}`) : T('wOtherPages');
+    return `${page} · ${T('wSidebar')}`;
+  }
+
+  function secWidgets() {
+    const w = s.widgets && typeof s.widgets === 'object' ? s.widgets : {};
+    const map = KEYS.bindings(s.keys);
+    const scopesList = Object.entries(w);
+    return [
+      h('p', { class: 'ap-lead' }, T('wLead')),
+      h('ol', { class: 'ap-steps' },
+        h('li', {}, T('wStep1'), ' ', map.widgets ? kbds(map.widgets) : null),
+        h('li', {}, T('wStep2')),
+        h('li', {}, T('wStep3'))),
+      row(T('wButton'), toggle('widgetsButton'), T('wButtonHint')),
+      h('h3', {}, T('wSaved')),
+      scopesList.length
+        ? h('ul', { class: 'ap-profiles' }, scopesList.map(([scope, l]) => h('li', {},
+            h('span', { class: 'ap-prof-name' }, scopeLabel(scope)),
+            h('small', { class: 'ap-hint', style: 'margin:0' }, T('wCounts', { h: (l.hidden || []).length, c: (l.collapsed || []).length, p: (l.pinned || []).length })),
+            h('button', { type: 'button', class: 'ghost', onclick: () => { const n = { ...w }; delete n[scope]; save({ widgets: Object.keys(n).length ? n : null }); } }, T('wResetOne')))))
+        : h('p', { class: 'ap-empty' }, T('wNone')),
+      scopesList.length ? h('div', { class: 'ap-actions', style: 'margin-top:10px' }, h('button', { type: 'button', class: 'ghost danger', onclick: () => save({ widgets: null }) }, T('wResetAll'))) : null,
     ];
   }
 
@@ -365,6 +491,7 @@
     ['layout', 'apSecLayout', secLayout],
     ['effects', 'apSecEffects', secEffects],
     ['pages', 'apSecPages', secPages],
+    ['widgets', 'apSecWidgets', secWidgets],
     ['shortcuts', 'apSecShortcuts', secShortcuts],
     ['profiles', 'apSecProfiles', secProfiles],
   ];

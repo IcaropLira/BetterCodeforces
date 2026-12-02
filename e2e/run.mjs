@@ -262,7 +262,7 @@ async function analytics(scheme) {
         radar: !!document.querySelector('svg.cfm-an-radar .cfm-an-radar-area'),
         tables: document.querySelectorAll('table.cfm-an-tbl tbody tr').length,
         deltas: document.querySelectorAll('svg .cfm-an-pos, svg .cfm-an-neg').length,
-        exportBtns: document.querySelectorAll('.cfm-an-head .cfm-an-xbtn').length,
+        exportBtns: document.querySelectorAll('.cfm-an-head .cfm-an-export .cfm-an-xbtn').length,
         svgs: document.querySelectorAll('.cfm-an svg.cfm-an-svg').length,
       }));
       if (shots) await page.screenshot({ path: join(root, `e2e-analytics-${name}-${scheme}.png`), fullPage: true });
@@ -358,14 +358,56 @@ async function appearance() {
     await opt.selectOption('[data-fk="page_problem"]', 'zen');
     await page.waitForTimeout(400);
     out.perPage = await page.evaluate(() => document.documentElement.dataset.cfmStyle);
-    // atalhos
-    await page.keyboard.press('Alt+Shift+R');
+    // atalhos padrão (sem Ctrl/Alt: os do navegador ficam livres)
+    out.altShiftT = await page.evaluate(() => {
+      const e = new KeyboardEvent('keydown', { code: 'KeyT', key: 'T', altKey: true, shiftKey: true, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+    await page.keyboard.press('Shift+R');
     await page.waitForTimeout(300);
     out.reading = await attrs();
-    await page.keyboard.press('Alt+Shift+R');
-    await page.keyboard.press('Alt+Shift+Z');
+    await page.keyboard.press('Shift+R');
+    await page.keyboard.press('Shift+Z');
     await page.waitForTimeout(500);
     out.zen = await attrs();
+    await page.keyboard.press('Shift+Z');
+    await page.waitForTimeout(400);
+
+    // blocos arrastáveis: Shift+E entra no modo de organizar
+    await opt.selectOption('[data-fk="page_problem"]', '');
+    await page.keyboard.press('Shift+E');
+    await page.waitForSelector('.cfm-w-banner');
+    out.w = { bars: await page.locator('#sidebar .cfm-w-bar').count(), openBtn: await page.locator('#cfm-w-open').count() };
+    const ids = () => page.evaluate(() => [...document.querySelectorAll('#sidebar > [data-cfm-w]')]
+      .sort((a, b) => Number(a.style.order) - Number(b.style.order))
+      .map((el) => el.dataset.cfmW + (getComputedStyle(el).display === 'none' ? ':hidden' : '')));
+    out.w.before = await ids();
+    // arrasta "Contest materials" para cima de tudo
+    await page.dragAndDrop('[data-cfm-w="sidebar-menu"] .cfm-w-handle', '#sidebar > [data-cfm-w]:first-of-type', { targetPosition: { x: 20, y: 4 } });
+    await page.waitForTimeout(300);
+    out.w.dragged = await ids();
+    // esconde as tags e recolhe a do contest
+    await page.click('[data-cfm-w="c-problem-tags"] .cfm-w-vis');
+    await page.click('.cfm-w-banner button.primary');
+    await page.waitForTimeout(300);
+    out.w.after = await ids();
+    out.w.stored = await opt.evaluate(() => chrome.storage.local.get('widgets').then((x) => x.widgets));
+    await page.reload();
+    await page.waitForTimeout(800);
+    out.w.reloaded = await ids();
+
+    // gravar um atalho na página de Aparência: Alt é recusado, Shift+Q vale
+    await opt.click('[data-fk="key-zen"]');
+    await opt.keyboard.press('Alt+Shift+Q');
+    out.keyErr = await opt.locator('.ap-key-err').textContent();
+    await opt.keyboard.press('Shift+Q');
+    await opt.waitForTimeout(1200);
+    out.keySaved = await opt.evaluate(() => chrome.storage.local.get('keys').then((x) => x.keys));
+    await opt.click('[data-fk="key-theme"]');
+    await opt.keyboard.press('Shift+Q');
+    await opt.waitForTimeout(1200);
+    out.keyDup = await opt.locator('.ap-key-err').textContent().catch(() => '');
     // importar um tema malicioso não passa nada estranho
     out.sanitized = await opt.evaluate(() => globalThis.CFM_APPEARANCE.sanitize({ settings: { style: 'luna', deeplKey: 'x', accent: 'red' } }, { PAL: globalThis.CFM_PALETTES, LOOKS: globalThis.CFM_LOOKS }));
     if (process.env.E2E_SHOTS) await opt.screenshot({ path: join(root, 'e2e-appearance.png'), fullPage: true });
@@ -552,11 +594,12 @@ try {
   }
   const ap = await appearance();
   console.log('Página de Aparência');
-  check('abre sem erros, com 32 interfaces, 39 paletas + personalizada e 9 seções', () => {
+  if (process.env.E2E_DEBUG) console.log(JSON.stringify(ap.w));
+  check('abre sem erros, com 32 interfaces, 39 paletas + personalizada e 10 seções', () => {
     assert.deepEqual(ap.errors, []);
     assert.equal(ap.tiles, 32);
     assert.equal(ap.palettes, 40);
-    assert.equal(ap.sections, 9);
+    assert.equal(ap.sections, 10);
   });
   check('escolher na página salva e a prévia acompanha', () => {
     assert.deepEqual(ap.stored, { style: 'gnome', palette: 'adwaita', density: 'compact', sidebar: 'left', variant: 'amoled' });
@@ -569,11 +612,28 @@ try {
     assert.equal(ap.page.sidebarFloat, 'left');
   });
   check('interface por página: só a página de problema muda', () => assert.equal(ap.perPage, 'zen'));
-  check('Alt+Shift+R: modo leitura esconde o cabeçalho e mostra a pílula de saída', () => {
+  check('Shift+R: modo leitura esconde o cabeçalho e mostra a pílula de saída', () => {
     assert.ok(ap.reading.reading && !ap.reading.headerShown && ap.reading.pill);
   });
-  check('Alt+Shift+Z: modo zen (salvo) e de volta sem modo leitura', () => {
+  check('Shift+Z: modo zen (salvo) e de volta sem modo leitura', () => {
     assert.ok(ap.zen.zen && !ap.zen.reading && ap.zen.headerShown && ap.zen.pill);
+  });
+  check('Alt+Shift+T fica para o Chrome (a extensão não intercepta)', () => assert.equal(ap.altShiftT, false));
+  check('blocos: Shift+E mostra a barra de cada caixa e o botão "Organizar"', () => {
+    assert.equal(ap.w.bars, 4, 'inclui a caixa "Quem você conhece"');
+    assert.equal(ap.w.openBtn, 0, 'o botão some enquanto organiza');
+    assert.deepEqual(ap.w.before, ['people', 'contest', 'c-problem-tags', 'sidebar-menu']);
+  });
+  check('blocos: arrastar muda a ordem; esconder some ao concluir; tudo volta igual depois de recarregar', () => {
+    assert.deepEqual(ap.w.dragged, ['sidebar-menu', 'people', 'contest', 'c-problem-tags']);
+    assert.deepEqual(ap.w.after, ['sidebar-menu', 'people', 'contest', 'c-problem-tags:hidden']);
+    assert.deepEqual(ap.w.stored['sidebar:problem'].hidden, ['c-problem-tags']);
+    assert.deepEqual(ap.w.reloaded, ap.w.after);
+  });
+  check('atalhos configuráveis: Alt recusado, Shift+Q salvo, duplicado avisado', () => {
+    assert.match(ap.keyErr, /Ctrl, Alt/);
+    assert.deepEqual(ap.keySaved, { zen: 'Shift+Q' });
+    assert.match(ap.keyDup, /Zen/);
   });
   check('tema importado: só chaves conhecidas', () => assert.deepEqual(ap.sanitized, { style: 'luna' }));
 } finally {
