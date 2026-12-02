@@ -787,6 +787,13 @@
 
   const SELF_TABS = { overview, skills: skillsTab, contests: contestsTab, activity: activityTab };
 
+  /** Cartões arrastáveis (content/widgets.js): cada aba guarda a sua organização. */
+  function attachWidgets() {
+    const W = globalThis.CFM_WIDGETS;
+    const grid = state && state.panel.querySelector('.cfm-an-grid');
+    if (W && grid) W.attach(grid, `analytics:${state.tab}`, { item: '.cfm-an-card', idOf: W.cardId, label: 'analytics' });
+  }
+
   /* ------------------------------ comparação ------------------------------ */
 
   const COLS = [
@@ -986,6 +993,9 @@
             ['JSON', () => download(`${slug(handle)}-analytics-${stamp()}.json`, personJSON(), 'application/json'), T('anExportJsonTip')],
           ])
         : null,
+      state.sum && SELF_TABS[state.tab] && globalThis.CFM_WIDGETS
+        ? h('button', { type: 'button', class: 'cfm-an-xbtn cfm-an-organize', title: T('wOrganizeTip'), onclick: () => globalThis.CFM_WIDGETS.toggleEdit() }, `⠿ ${T('wOrganize')}`)
+        : null,
       h('a', { class: 'cfm-an-back', href: `/profile/${encodeURIComponent(handle)}` }, T('anBack')));
   }
 
@@ -1027,7 +1037,10 @@
     state.tab = k;
     state.headBox.replaceChildren(header());
     if (SELF_TABS[k]) {
-      if (state.sum) state.panel.replaceChildren(SELF_TABS[k]());
+      if (state.sum) {
+        state.panel.replaceChildren(SELF_TABS[k]());
+        attachWidgets();
+      }
     } else {
       renderCompare();
       loadGroup(k);
@@ -1065,6 +1078,7 @@
         headBox.replaceChildren(header());
         state.ins = null;
         panel.replaceChildren(SELF_TABS[state.tab]());
+        attachWidgets();
       }
     } catch (e) {
       panel.replaceChildren(h('p', { class: 'cfm-an-empty' }, e.message || String(e)));

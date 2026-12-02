@@ -14,8 +14,10 @@ A **Chrome and Firefox** extension that gives [Codeforces](https://codeforces.co
 ## Features
 
 **Look**
-- **14 interface styles**, from the untouched *Codeforces original* and a *Refined classic* to *Hiraku (modern)*, *Compact*, *Minimal*, *Soft*, *Glass*, *Terminal*, *Retro CRT*, *Windows 95*, *Brutalist*, *Swiss*, *Academic* and *Cyberpunk*, with a live preview in the popup.
-- **21 color palettes** (Dracula, Nord, Gruvbox, Catppuccin, Solarized, Tokyo Night, GitHub, high contrast…), each in light and dark, with checked text contrast. Light, dark or automatic theme, your own accent color, and *copy / paste look* to share a combination.
+- **Appearance page** with a live preview: every visual option in one place (popup → *All appearance options*, or G then O).
+- **32 interface styles**, from the untouched *Codeforces original* and a *Refined classic* to *Hiraku (modern)*, *Compact*, *Minimal*, *Glass*, *Terminal*, *Retro CRT*, *Windows 95/XP*, *Mac OS Classic*, *macOS*, *GNOME*, *KDE*, *VS Code*, *Material You*, *Fluent*, *Carbon*, *Linear*, *Notion*, *Dark Academia*, *Zen*, *Newspaper*, *Blueprint*, *Cockpit*, *Tactical*, *Vaporwave* and more — and a different one per page if you like.
+- **Layout and components:** density, cards, corners, buttons, tags and tables; sidebar left/right/hidden, page width, sticky menu and table headers; **zen mode** and **reading mode**; **draggable blocks** (reorder, collapse, pin or hide the sidebar boxes and Analytics cards, per page); configurable keyboard shortcuts that never use Ctrl/Alt/⌘ (no clash with the browser or the OS); named profiles and `.json` theme files.
+- **39 color palettes** (Dracula, Nord, Gruvbox, Catppuccin, Solarized, Tokyo Night, GitHub, Material, Fluent, Carbon, high contrast…), each in light and dark, with checked text contrast, plus *dimmed*, *AMOLED* and *high contrast* variants and a color studio for your own palette. Light, dark or automatic theme, your own accent color, and *copy / paste look* to share a combination.
 - **Bundled fonts** for text (Inter, IBM Plex Sans, Atkinson Hyperlegible, Lexend, Nunito, Space Grotesk, Source Serif…) and code (JetBrains Mono, Fira Code, IBM Plex Mono), plus statement text size.
 - Redesigned problem pages (readable statement, tidy sample tests with copy buttons), cards, tables, menus and forms.
 - **Contrast engine for dark mode:** Codeforces has hundreds of hand-colored elements (white boxes, black text, navy links, light icons). Besides the stylesheet, a small script inspects the *computed* colors and fixes whatever is still unreadable, keeping rating colors recognizable.
@@ -31,7 +33,7 @@ A **Chrome and Firefox** extension that gives [Codeforces](https://codeforces.co
 - **Hide solved problems** in the problem list.
 
 **Translation**
-- One click (or `Alt+Shift+T`) translates the statement; click again for the original.
+- One click (or `Shift+T`, configurable) translates the statement; click again for the original.
 - Formulas, code and samples are swapped for placeholders before translating and restored afterwards — the *same already-rendered* MathJax nodes are moved back, never rebuilt from text.
 - The answer is validated (every placeholder present once and properly nested). If the service mangles it, the snippet is retried in "plain" mode (sentences only) and, failing that, left in the original.
 - Google Translate (no key) or DeepL (your own API key); 17 target languages; local cache.
@@ -47,7 +49,7 @@ Requires Chrome 120+ / Firefox 140+.
 
 ## Usage
 
-Click the toolbar icon to set theme, accent, font, size, translation language/service and interface language. On a problem page, use the **Translate** bar above the statement.
+Click the toolbar icon to set theme, accent, font, size, translation language/service and interface language; **All appearance options** opens the Appearance page (also `G` then `O`, or the extension's options). On a problem page, use the **Translate** bar above the statement.
 
 ## Privacy
 

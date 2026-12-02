@@ -163,3 +163,19 @@ test('recolorBrand: tamanho inválido não quebra', () => {
   const d = new Uint8ClampedArray(4);
   assert.equal(C.recolorBrand(d, 0, 0, 'logo'), d);
 });
+
+test('recolorBrand (logo, tema claro): branco some, tinta escura e cores ficam', () => {
+  const w = 5;
+  const YELLOW = [255, 190, 0, 255];
+  const NAVY = [20, 40, 110, 255];
+  const cols = [WHITE, [0, 0, 0, 255], NAVY, YELLOW, [128, 128, 128, 255]];
+  const d = img(w, 1, (x) => cols[x]);
+  C.recolorBrand(d, w, 1, 'logo', { r: 40, g: 30, b: 20 }, true);
+  assert.equal(px(d, w, 0, 0)[3], 0, 'branco transparente');
+  assert.deepEqual(px(d, w, 1, 0), [40, 30, 20, 255], 'preto vira a cor de texto da paleta');
+  const n = px(d, w, 2, 0);
+  const over = n.slice(0, 3).map((c) => Math.round((c * n[3] + 255 * (255 - n[3])) / 255));
+  assert.ok(over.every((c, i) => Math.abs(c - NAVY[i]) <= 2), `marinho sobre branco continua marinho: ${over}`);
+  assert.deepEqual(px(d, w, 3, 0), YELLOW, 'amarelo intacto');
+  assert.ok(px(d, w, 4, 0)[3] > 100 && px(d, w, 4, 0)[3] < 140, 'cinza da borda vira alfa');
+});

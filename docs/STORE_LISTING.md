@@ -18,7 +18,7 @@ LOOK
 • Choose the statement font and text size
 
 TRANSLATE WITHOUT BREAKING MATH
-• One click (or Alt+Shift+T) translates the statement; click again to see the original
+• One click (or Shift+T) translates the statement; click again to see the original
 • Formulas, code and sample tests are protected, so TeX never turns into garbage like it does with whole-page translators
 • Google Translate (no key needed) or DeepL (bring your own API key)
 • 17 target languages; the interface is available in English and Portuguese
@@ -45,7 +45,7 @@ VISUAL
 • Escolha a fonte e o tamanho do texto do enunciado
 
 TRADUZA SEM QUEBRAR A MATEMÁTICA
-• Um clique (ou Alt+Shift+T) traduz o enunciado; outro clique mostra o original
+• Um clique (ou Shift+T) traduz o enunciado; outro clique mostra o original
 • Fórmulas, código e exemplos são protegidos, então o TeX não vira bagunça como nos tradutores de página inteira
 • Google Tradutor (sem chave) ou DeepL (com a sua chave de API)
 • 17 idiomas de destino; interface em português e inglês

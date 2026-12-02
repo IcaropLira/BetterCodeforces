@@ -107,7 +107,7 @@ export function handle(pathname, searchParams, res, profileHtml) {
   if (pm && Number(pm[1]) >= 1900) { // só os problemas do mock (os outros testes usam fixtures próprias)
     return html(res, `<!doctype html><title>Problem - Codeforces</title>
 <div id="header"><div class="lang-chooser"><a href="/profile/${OWNER}">${OWNER}</a></div></div>
-<div id="body"><div id="sidebar" style="float:right;width:280px"><div class="roundbox">Contest box</div></div>
+<div id="body"><div id="sidebar" style="float:right;width:280px"><div class="roundbox sidebox"><table class="rtable"><tr><th>Contest box</th></tr></table></div><div class="roundbox sidebox"><div class="caption titled">→ Problem tags</div><div>dp greedy</div></div><div class="roundbox sidebox sidebar-menu"><div class="caption titled">→ Contest materials</div><ul><li>Tutorial</li></ul></div></div>
 <div id="pageContent" style="margin-right:300px"><div class="problem-statement"><div class="header"><div class="title">A. Problem</div></div><p>Statement.</p></div></div></div>`), true;
   }
   return false;

@@ -408,6 +408,470 @@ html[data-cfm-style="cyberpunk"]:not([data-cfm="off"]) {
   }
 }
 
+/* --------------------------------------------------------------------------
+   Windows XP (Luna) — janelas azuis com degradê, botões em relevo arredondados
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="luna"]:not([data-cfm="off"]) {
+  --cfm-radius: 8px 8px 3px 3px;
+  --cfm-radius-sm: 3px;
+  --cfm-radius-xs: 3px;
+  --cfm-pill: 3px;
+  --shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+  --cfm-bg-image: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, #ffffff) 0%, var(--bg) 40%, color-mix(in srgb, var(--bg) 80%, #2d8a2d) 100%);
+  & body { background-attachment: fixed !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border: 1px solid #0831d9 !important; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card > header {
+    background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #003dd7 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    padding: 4px 8px !important;
+    border-radius: 7px 7px 0 0;
+  }
+  & .roundbox .caption a, & .cfm-an-card > header h3 { color: #ffffff !important; }
+  & .cfm-an-card > header { margin: -14px -16px 10px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+    background: linear-gradient(180deg, #ffffff, #ecebe6 86%, #d6d0c5) !important;
+    color: #000000 !important;
+    border: 1px solid #003c74 !important;
+    border-radius: 3px !important;
+  }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh):hover { box-shadow: inset 0 0 0 2px #f8b636 !important; }
+  & .problem-statement .section-title::before { background: #2d8a2d; }
+}
+
+/* --------------------------------------------------------------------------
+   Mac OS Classic (Platinum) — cinza platina, listras na barra de título, compacto
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="macclassic"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 4px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 6px;
+  --cfm-bw: 1px;
+  --shadow: 1px 1px 0 #000000;
+  --cfm-bg-image: repeating-linear-gradient(45deg, transparent 0 2px, color-mix(in srgb, var(--text) 4%, transparent) 2px 3px);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border: 1px solid #000 !important; box-shadow: 1px 1px 0 #000, inset 1px 1px 0 #fff !important; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card > header {
+    background: repeating-linear-gradient(180deg, var(--surface) 0 1px, color-mix(in srgb, var(--text) 22%, var(--surface)) 1px 2px) !important;
+    text-align: center;
+    font-weight: 700;
+  }
+  & .roundbox .caption > *, & .cfm-an-card > header h3 { background: var(--surface); padding: 0 6px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) {
+    border: 1px solid #000 !important;
+    border-radius: 4px !important;
+    background: linear-gradient(180deg, #ffffff, #cccccc) !important;
+    color: #000 !important;
+    box-shadow: inset -1px -1px 0 #888, inset 1px 1px 0 #fff !important;
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & body { font-size: 12px; }
+}
+html[data-cfm-style="macclassic"][data-cfm-theme="dark"]:not([data-cfm="off"]) {
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { box-shadow: 1px 1px 0 #000, inset 1px 1px 0 #4a4a4a !important; border-color: #666 !important; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { background: linear-gradient(180deg, #4a4a4a, #2e2e2e) !important; color: #f0f0f0 !important; }
+}
+
+/* --------------------------------------------------------------------------
+   macOS moderno — superfícies flutuantes, vibrância, cantos generosos
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="macos"]:not([data-cfm="off"]) {
+  --cfm-radius: 14px;
+  --cfm-radius-sm: 8px;
+  --cfm-radius-xs: 6px;
+  --cfm-pill: 999px;
+  --shadow: 0 0 0 0.5px color-mix(in srgb, var(--text) 12%, transparent), 0 10px 30px rgba(0, 0, 0, 0.10);
+  & body { background-attachment: fixed !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: transparent !important;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(1.8);
+    backdrop-filter: blur(30px) saturate(1.8);
+  }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 600; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 7px !important; font-weight: 500; }
+  & #header { position: sticky; top: 8px; z-index: 50; }
+}
+
+/* --------------------------------------------------------------------------
+   GNOME (Adwaita) — espaçoso, limpo, barras de cabeçalho
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="gnome"]:not([data-cfm="off"]) {
+  --cfm-radius: 12px;
+  --cfm-radius-sm: 8px;
+  --cfm-radius-xs: 6px;
+  --cfm-pill: 999px;
+  --shadow: 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: transparent !important; }
+  & .roundbox .caption, & .roundbox .titled { background: var(--surface-2) !important; font-weight: 700; text-align: center; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 8px !important; font-weight: 700; }
+  & .problem-statement { padding: 32px clamp(20px, 5vw, 52px) 36px; line-height: 1.7; }
+  & .problem-statement .section-title::before { display: none; }
+  & #sidebar .roundbox { margin-bottom: 16px; }
+}
+
+/* --------------------------------------------------------------------------
+   KDE Plasma (Breeze) — técnico, bordas finas, foco em azul
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="kde"]:not([data-cfm="off"]) {
+  --cfm-radius: 5px;
+  --cfm-radius-sm: 3px;
+  --cfm-radius-xs: 3px;
+  --cfm-pill: 3px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --cfm-bg-image: none;
+  & .roundbox .caption, & .roundbox .titled {
+    background: linear-gradient(180deg, var(--surface-2), color-mix(in srgb, var(--surface-2) 85%, var(--text))) !important;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 3px !important; border: 1px solid var(--border) !important; background: var(--surface-2) !important; color: var(--text) !important; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh):hover { border-color: var(--cfm-accent) !important; box-shadow: 0 0 0 1px var(--cfm-accent) !important; }
+  & :is(input[type="text"], input[type="search"], input[type="password"], input:not([type]), select, textarea):focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--cfm-accent) 50%, transparent) !important; }
+  & #sidebar .roundbox { margin-bottom: 8px; }
+}
+
+/* --------------------------------------------------------------------------
+   VS Code / IDE — abas, painéis, monoespaçada nos detalhes
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="ide"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: var(--border) !important; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card > header {
+    background: var(--surface-2) !important;
+    font: 600 11px/1.8 var(--cfm-mono) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  & .second-level-menu-list li.current,
+  & .menu-list li.current { box-shadow: inset 0 -2px 0 var(--cfm-accent) !important; }
+  & .problem-statement .section-title { font-family: var(--cfm-mono); font-size: 0.95em; }
+  & .problem-statement .section-title::before { content: "//"; width: auto; height: auto; background: none; color: var(--muted); }
+  & .problem-statement .header .title::before { content: "› "; color: var(--cfm-accent); }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 2px !important; }
+  & .cfm-an-kpi b, & .problem-statement .header .property-title { font-family: var(--cfm-mono); }
+}
+
+/* --------------------------------------------------------------------------
+   Dark Academia — papel envelhecido, vinho e dourado, serifa
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="academia"]:not([data-cfm="off"]) {
+  --cfm-radius: 3px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: 0 2px 10px rgba(40, 20, 5, 0.18);
+  --cfm-bg-image: radial-gradient(1200px 700px at 50% -200px, color-mix(in srgb, var(--cfm-accent) 10%, transparent), transparent);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: color-mix(in srgb, var(--cfm-accent) 30%, var(--border)) !important; }
+  & .roundbox .caption, & .roundbox .titled { font-variant: small-caps; letter-spacing: 0.06em; background: transparent !important; border-bottom: 1px double var(--border); }
+  & .problem-statement { line-height: 1.8; padding: 34px clamp(22px, 5vw, 60px) 40px; }
+  & .problem-statement .header .title { font-variant: small-caps; letter-spacing: 0.03em; }
+  & .problem-statement .section-title { font-style: italic; }
+  & .problem-statement .section-title::before { content: "❦"; width: auto; height: auto; background: none; color: var(--cfm-accent); }
+  & .problem-statement .legend > p:first-of-type::first-letter { font-size: 2.2em; float: left; line-height: 0.9; margin: 0.06em 0.08em 0 0; color: var(--cfm-accent); }
+}
+
+/* --------------------------------------------------------------------------
+   Cockpit / HUD — painéis técnicos, cantos chanfrados, dados compactos
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="cockpit"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image:
+    linear-gradient(color-mix(in srgb, var(--cfm-accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cfm-accent) 5%, transparent) 1px, transparent 1px);
+  & body { background-size: 32px 32px !important; background-repeat: repeat !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    border-color: color-mix(in srgb, var(--cfm-accent) 45%, var(--border)) !important;
+  }
+  /* cantos chanfrados só nos cartões de conteúdo (o cabeçalho tem menus que abrem para fora) */
+  & :is(.problem-statement, .cfm-an-card, .cfm-an-kpi, .cfm-sb) {
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card h3,
+  & .problem-statement .section-title {
+    font-family: var(--cfm-mono) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--cfm-accent) !important;
+    background: transparent !important;
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & .cfm-an-kpi b { font-family: var(--cfm-mono); color: var(--cfm-accent); }
+}
+
+/* --------------------------------------------------------------------------
+   Vaporwave — rosa, ciano, degradês e grade em perspectiva
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="vaporwave"]:not([data-cfm="off"]) {
+  --cfm-radius: 6px;
+  --cfm-radius-sm: 4px;
+  --cfm-radius-xs: 4px;
+  --cfm-pill: 999px;
+  --shadow: 4px 4px 0 color-mix(in srgb, var(--cfm-glow-2) 55%, transparent);
+  --cfm-bg-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--cfm-accent) 22%, transparent), transparent 380px),
+    linear-gradient(0deg, color-mix(in srgb, var(--cfm-glow-2) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cfm-glow-2) 18%, transparent) 1px, transparent 1px);
+  & body { background-size: auto, 40px 40px, 40px 40px !important; background-repeat: no-repeat, repeat, repeat !important; background-attachment: fixed !important; }
+  & .roundbox .caption,
+  & .roundbox .titled {
+    background: linear-gradient(90deg, var(--cfm-accent), var(--cfm-glow-2)) !important;
+    color: #ffffff !important;
+    font-style: italic;
+    letter-spacing: 0.08em;
+  }
+  & .roundbox .caption a { color: #ffffff !important; }
+  & .problem-statement .header .title {
+    background: linear-gradient(90deg, var(--cfm-accent), var(--cfm-glow-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    font-style: italic;
+  }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { background: linear-gradient(90deg, var(--cfm-accent), var(--cfm-glow-2)) !important; color: #fff !important; border: 0 !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Zen / minimalismo japonês — vazio, linhas finas, um único vermelho
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="zen"]:not([data-cfm="off"]) {
+  --cfm-radius: 2px;
+  --cfm-radius-sm: 2px;
+  --cfm-radius-xs: 2px;
+  --cfm-pill: 2px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: transparent !important; background: transparent !important; }
+  & :is(.roundbox, .problem-statement, .cfm-an-card) { border-top: 1px solid var(--border) !important; }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 400; letter-spacing: 0.2em; font-size: 11px; }
+  & .problem-statement { padding: 48px clamp(16px, 7vw, 96px) 56px; line-height: 2; }
+  & .problem-statement .header .title { font-weight: 300; letter-spacing: 0.04em; font-size: 1.9em; }
+  & .problem-statement .header .title::after { content: ""; display: block; width: 28px; height: 28px; margin-top: 14px; border-radius: 50%; background: var(--cfm-accent); }
+  & .problem-statement .section-title { font-weight: 400; letter-spacing: 0.15em; }
+  & .problem-statement .section-title::before { display: none; }
+  & #sidebar .roundbox { margin-bottom: 28px; }
+}
+
+/* --------------------------------------------------------------------------
+   Militar / tático — oliva, âmbar, grades e coordenadas
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="tactical"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --cfm-bw: 1px;
+  --shadow: none;
+  --cfm-bg-image: repeating-linear-gradient(0deg, transparent 0 47px, color-mix(in srgb, var(--cfm-accent) 7%, transparent) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, color-mix(in srgb, var(--cfm-accent) 7%, transparent) 47px 48px);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-style: solid !important; outline: 1px dashed color-mix(in srgb, var(--cfm-accent) 25%, transparent); outline-offset: 3px; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card h3,
+  & .problem-statement .section-title {
+    font-family: var(--cfm-mono) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    background: transparent !important;
+  }
+  & .roundbox .caption::before { content: "[ "; color: var(--cfm-accent); }
+  & .roundbox .caption::after { content: " ]"; color: var(--cfm-accent); }
+  & .problem-statement .section-title::before { content: "■"; width: auto; height: auto; background: none; color: var(--cfm-accent); }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 0 !important; text-transform: uppercase; letter-spacing: 0.08em; }
+}
+
+/* --------------------------------------------------------------------------
+   Blueprint — azul técnico, grade de construção, tipografia de engenharia
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="blueprint"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image:
+    linear-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px);
+  & body { background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px !important; background-repeat: repeat !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border: 1px solid color-mix(in srgb, var(--text) 45%, transparent) !important; background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card h3,
+  & .problem-statement .section-title {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-family: var(--cfm-mono) !important;
+    background: transparent !important;
+    border-bottom: 1px dashed color-mix(in srgb, var(--text) 40%, transparent);
+  }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .header .title { letter-spacing: 0.06em; text-transform: uppercase; }
+}
+
+/* --------------------------------------------------------------------------
+   Jornal — colunas, fios duplos, manchetes em serifa
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="newspaper"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border: 0 !important; border-top: 3px double var(--text) !important; background: transparent !important; }
+  & .roundbox .caption,
+  & .roundbox .titled,
+  & .cfm-an-card h3 {
+    background: transparent !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--text);
+  }
+  & .problem-statement { padding: 22px 0 28px; }
+  & .problem-statement .header .title { font-family: Georgia, "Times New Roman", serif; font-size: 2.5em; font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; }
+  & .problem-statement .header { border-bottom: 3px double var(--text); }
+  & .problem-statement .section-title { font-family: Georgia, serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .legend { column-width: 34em; column-gap: 2.4em; column-rule: 1px solid var(--border); text-align: justify; hyphens: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   Material You — superfícies tonais, pílulas e cantos grandes
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="material"]:not([data-cfm="off"]) {
+  --cfm-radius: 20px;
+  --cfm-radius-sm: 20px;
+  --cfm-radius-xs: 8px;
+  --cfm-pill: 999px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: transparent !important; background-color: color-mix(in srgb, var(--cfm-accent) 6%, var(--surface)) !important; }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 500; font-size: 15px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 999px !important; font-weight: 500; letter-spacing: 0.01em; padding-left: 16px !important; padding-right: 16px !important; }
+  & :is(input[type="text"], input[type="search"], input[type="password"], input:not([type]), select, textarea) { border-radius: 4px 4px 0 0 !important; border-width: 0 0 1px !important; background: var(--surface-2) !important; }
+  & .problem-statement .section-title::before { border-radius: 999px; }
+}
+
+/* --------------------------------------------------------------------------
+   Fluent (Windows 11) — Mica, profundidade sutil, cantos de 8px
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="fluent"]:not([data-cfm="off"]) {
+  --cfm-radius: 8px;
+  --cfm-radius-sm: 4px;
+  --cfm-radius-xs: 4px;
+  --cfm-pill: 4px;
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 0 2px rgba(0, 0, 0, 0.08);
+  & body { background-attachment: fixed !important; }
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) {
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+    border-color: color-mix(in srgb, var(--text) 8%, transparent) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+  }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 600; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 4px !important; border-bottom: 1px solid color-mix(in srgb, #000 30%, var(--cfm-accent)) !important; }
+  & :is(input[type="text"], input[type="search"], input[type="password"], input:not([type]), select, textarea) { border-bottom: 2px solid var(--cfm-accent) !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Carbon (IBM) — denso, retangular, grade de 8px, clareza
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="carbon"]:not([data-cfm="off"]) {
+  --cfm-radius: 0px;
+  --cfm-radius-sm: 0px;
+  --cfm-radius-xs: 0px;
+  --cfm-pill: 0px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: transparent !important; }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 400; font-size: 14px; letter-spacing: 0.16px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 0 !important; text-align: left; padding-right: 48px !important; font-weight: 400; }
+  & :is(input[type="text"], input[type="search"], input[type="password"], input:not([type]), select, textarea) { border-radius: 0 !important; border-width: 0 0 1px !important; background: var(--surface-2) !important; }
+  & :is(.datatable, .problems, .status-frame-datatable) :is(td, th) { padding-top: 6px !important; padding-bottom: 6px !important; }
+  & :is(.datatable, .problems) th { background: var(--surface-2) !important; font-weight: 600; }
+  & .problem-statement .section-title::before { border-radius: 0; width: 3px; }
+}
+
+/* --------------------------------------------------------------------------
+   Linear — escuro preciso, contraste fino, produtividade
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="linear"]:not([data-cfm="off"]) {
+  --cfm-radius: 8px;
+  --cfm-radius-sm: 6px;
+  --cfm-radius-xs: 4px;
+  --cfm-pill: 6px;
+  --shadow: 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent), 0 4px 16px rgba(0, 0, 0, 0.18);
+  --cfm-bg-image: radial-gradient(800px 360px at 50% -180px, color-mix(in srgb, var(--cfm-accent) 14%, transparent), transparent);
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: color-mix(in srgb, var(--text) 8%, transparent) !important; }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 500; font-size: 13px; color: var(--muted) !important; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 6px !important; font-weight: 500; }
+  & .problem-statement .header .title { font-weight: 600; letter-spacing: -0.02em; }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .section-title { font-weight: 600; letter-spacing: -0.01em; }
+}
+
+/* --------------------------------------------------------------------------
+   Notion — página em blocos, sem caixas, títulos grandes
+   -------------------------------------------------------------------------- */
+html[data-cfm-style="notion"]:not([data-cfm="off"]) {
+  --cfm-radius: 4px;
+  --cfm-radius-sm: 4px;
+  --cfm-radius-xs: 3px;
+  --cfm-pill: 4px;
+  --shadow: none;
+  --cfm-bg-image: none;
+  & :is(#header, .menu-box, .roundbox, .datatable, .problem-statement, .cfm-toolbar, .cfm-an-card,
+      .cfm-an-kpi, .cfm-an-head, .cfm-an-tablewrap, .cfm-sb, .cfm-hm-bar, .cfm-st-bar) { border-color: transparent !important; background: transparent !important; }
+  & #sidebar .roundbox { background: var(--surface-2) !important; }
+  & .roundbox .caption, & .roundbox .titled { background: transparent !important; font-weight: 600; font-size: 12px; color: var(--muted) !important; }
+  & .problem-statement { padding: 28px clamp(8px, 4vw, 64px) 36px; line-height: 1.65; max-width: 900px; }
+  & .problem-statement .header .title { font-size: 2.4em; font-weight: 700; letter-spacing: -0.02em; }
+  & .problem-statement .section-title::before { display: none; }
+  & .problem-statement .section-title { font-size: 1.25em; font-weight: 600; }
+  & .problem-statement :is(.input, .output) { border-radius: 4px; }
+  & :is(button, input[type="submit"], input[type="button"], .cfm-btn, .cfm-an-xbtn, .cfm-sb-refresh) { border-radius: 4px !important; font-weight: 500; }
+}
+
 /* Movimento reduzido: nada piscando */
 @media (prefers-reduced-motion: reduce) {
   html[data-cfm-style="terminal"] :is(.cfm-an-head h2, .problem-statement .header .title)::after { animation: none; }

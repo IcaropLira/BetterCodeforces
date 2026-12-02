@@ -24,8 +24,8 @@
       <h2 data-i18n="appearance">Appearance</h2>
 
       <div class="row col">
-        <span class="label" id="interfaceLabel" data-i18n="interface">Interface</span>
-        <div class="styles" id="styles" role="radiogroup" aria-labelledby="interfaceLabel"></div>
+        <label class="label" for="styleSel" data-i18n="interface">Interface</label>
+        <select id="styleSel" class="full"></select>
         <p class="hint" id="styleDesc"></p>
       </div>
 
@@ -76,7 +76,9 @@
         <input id="fontSize" type="range" min="14" max="22" step="1">
       </div>
 
-      <div class="row look-io">
+            <button type="button" class="wide" id="openAppearance" data-i18n="moreAppearance">All appearance options</button>
+
+<div class="row look-io">
         <button type="button" id="copyLook" class="ghost" data-i18n="copyLook">Copy look</button>
         <button type="button" id="pasteLook" class="ghost" data-i18n="pasteLook">Paste look</button>
       </div>
@@ -173,13 +175,15 @@
 
     <footer>
       <p class="privacy" data-i18n="privacyNote">Statement text is sent to the chosen service only when you translate.</p>
-      <span data-i18n="shortcut">Shortcut:</span> <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> <span data-i18n="shortcutDesc">switches between translation and original.</span>
+      <span id="tkeyRow"><span data-i18n="shortcut">Shortcut:</span> <span id="tkey"></span> <span data-i18n="shortcutDesc">switches between translation and original.</span></span>
     </footer>
   </main>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/i18n.js"></script>
   <script src="../shared/palettes.js"></script>
   <script src="../shared/looks.js"></script>
+  <script src="../shared/appearance.js"></script>
+  <script src="../shared/shortcuts.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

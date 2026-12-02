@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "icons": {
@@ -40,7 +40,9 @@
       ],
       "css": [
         "content/theme.css",
-        "content/styles.css"
+        "content/styles.css",
+        "content/options.css",
+        "content/widgets.css"
       ],
       "js": [
         "shared/defaults.js",
@@ -49,6 +51,8 @@
         "shared/stats.js",
         "shared/palettes.js",
         "shared/looks.js",
+        "shared/appearance.js",
+        "shared/shortcuts.js",
         "shared/tex-protect.js",
         "content/mark.js",
         "content/contrast.js",
@@ -60,16 +64,14 @@
         "content/heatmap.js",
         "content/analytics.js",
         "content/solvedby.js",
+        "content/widgets.js",
         "content/content.js"
       ],
       "run_at": "document_start"
     }
   ],
   "commands": {
-    "toggle-translate": {
-      "suggested_key": {
-        "default": "Alt+Shift+T"
-      },
+    "translate": {
       "description": "__MSG_commandToggle__"
     }
   },
@@ -84,5 +86,9 @@
         "*://codeforc.es/*"
       ]
     }
-  ]
+  ],
+  "options_ui": {
+    "page": "options/appearance.html",
+    "open_in_tab": true
+  }
 }

@@ -9,7 +9,7 @@ import { JSDOM } from 'jsdom';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
-const SRC = [read('shared/defaults.js'), read('shared/i18n.js'), read('shared/tex-protect.js'), read('content/content.js')];
+const SRC = [read('shared/defaults.js'), read('shared/i18n.js'), read('shared/palettes.js'), read('shared/looks.js'), read('shared/appearance.js'), read('shared/shortcuts.js'), read('shared/tex-protect.js'), read('content/content.js')];
 
 const math = (n, tex) =>
   `<span class="MathJax_Preview"></span><span class="MathJax" id="MathJax-Element-${n}-Frame"><span class="mjx-chtml">${tex}</span></span>` +

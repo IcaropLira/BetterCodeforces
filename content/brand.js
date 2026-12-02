@@ -1,4 +1,6 @@
-// Logo do Codeforces e selo do patrocinador (Telegram) no tema escuro.
+// Logo do Codeforces e selo do patrocinador (Telegram), nos dois temas.
+// No claro também: a logo vem num quadro branco que aparece sobre fundos creme, lilás
+// ou cinza; aqui o branco vira transparente e as cores ficam como estão.
 //
 // Em vez de aplicar filtros CSS (que distorcem as cores), o background baixa a
 // imagem, tira o fundo branco e clareia só a tinta escura (shared/color.js →
@@ -22,6 +24,8 @@
   let active = false;
   let observer = null;
   let ink = '';
+  let tone = 'dark';
+  const currentTone = () => (document.documentElement.getAttribute('data-cfm-theme') === 'light' ? 'light' : 'dark');
 
   /** Cor de texto da paleta atual (#rrggbb), usada como tinta da logo. */
   function currentInk() {
@@ -81,14 +85,14 @@
     img.dataset.cfmOrigSrc = abs.href;
     if (img.hasAttribute('srcset') && !img.dataset.cfmOrigSrcset) img.dataset.cfmOrigSrcset = img.getAttribute('srcset');
 
-    const key = `${mode}|${ink}|${abs.href}`;
+    const key = `${mode}|${tone}|${ink}|${abs.href}`;
     const hit = cacheGet(key);
     if (hit) return swap(img, hit); // síncrono: entra antes do primeiro quadro
 
     let res = null;
     try {
       res = await Promise.race([
-        ext.runtime.sendMessage({ type: 'cfm-brand', url: abs.href, mode, ink: ink ? toRgb(ink) : null }),
+        ext.runtime.sendMessage({ type: 'cfm-brand', url: abs.href, mode, ink: ink ? toRgb(ink) : null, light: tone === 'light' }),
         new Promise((resolve) => setTimeout(resolve, 5000)), // não deixa a imagem escondida para sempre
       ]);
     } catch (e) {
@@ -125,6 +129,7 @@
       if (active) return;
       active = true;
       ink = currentInk();
+      tone = currentTone();
       // document_start: o <html> já existe; observa enquanto o HTML é lido
       scan(document.documentElement);
       observer = new MutationObserver((records) => {
@@ -140,8 +145,9 @@
     },
     /** A paleta mudou: refaz com a nova cor de texto. */
     refresh() {
-      if (!active || currentInk() === ink) return;
+      if (!active || (currentInk() === ink && currentTone() === tone)) return;
       ink = currentInk();
+      tone = currentTone();
       restore();
       scan(document.documentElement);
     },

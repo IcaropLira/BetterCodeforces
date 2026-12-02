@@ -25,6 +25,35 @@
     heatmapMode: 'cf',      // heatmap do perfil: cf | solved | subs | max | avg
     solvedBy: true,         // página do problema: amigos/instituição que resolveram
     solvedByOrg: true,      // ... incluindo os membros mais ativos da instituição
+    // --- página de Aparência (shared/appearance.js valida tudo isto) ---
+    variant: 'normal',      // normal | dimmed | amoled | contrast
+    custom: null,           // paleta personalizada { bg, surface, text, accent } (palette = 'custom')
+    headFont: '',           // fonte dos títulos ('' = a mesma do texto)
+    density: 'normal',      // normal | compact | comfortable
+    cards: 'style',         // style | flat | soft | elevated | outline
+    corners: 'style',       // style | square | small | medium | large
+    buttons: 'style',       // style | rounded | pill | square | outline
+    tags: 'style',          // style | pill | square | plain
+    tables: 'style',        // style | striped | lines | plain
+    stickyHead: false,      // cabeçalho das tabelas fixo ao rolar
+    sidebar: 'right',       // right | left | hidden
+    pageWidth: 'default',   // default | narrow | wide | full
+    stickyNav: false,       // menu do topo fixo ao rolar
+    statementWidth: 'auto', // auto | narrow | medium | wide
+    lineHeight: 0,          // entrelinha do enunciado (0 = a da interface)
+    paraSpacing: 0,         // espaço entre parágrafos em em (0 = o da interface)
+    mathScale: 100,         // tamanho das fórmulas (%)
+    motion: true,           // animações e transições
+    blur: true,             // transparência com desfoque
+    bgEffects: true,        // brilhos, grades e scanlines do fundo
+    zen: false,             // modo zen: esconde sidebar, rodapé e distrações
+    readingAuto: false,     // abrir problemas já no modo leitura
+    pageStyles: null,       // interface por página { problem, problemset, contest, profile, analytics, blog }
+    shortcuts: true,        // atalhos de teclado na página (shared/shortcuts.js)
+    keys: null,             // atalhos personalizados { ação: 'Shift+Z' | 'G P' | '' }
+    widgetsButton: true,    // botão "Organizar blocos" no fim da barra lateral
+    widgets: null,          // organização dos blocos { escopo: { order, hidden, collapsed, pinned } }
+    profiles: null,         // perfis de aparência salvos { nome: { ...aparência } }
   };
 
   // `deepl` = código aceito pelo DeepL (ausente = DeepL não suporta).

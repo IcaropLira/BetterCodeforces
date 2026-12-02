@@ -84,12 +84,12 @@
       dark: { bg: '#050805', surface: '#0a100a', surface2: '#0f180f', border: '#1f3a1f', text: '#c8f7c8', muted: '#7fc47f', accent: '#39ff14', glow: null, ok: '#39ff14', bad: '#ff5f56' },
     },
     amber: {
-      name: 'Âmbar (CRT)',
+      name: 'Âmbar (CRT)', en: 'Amber (CRT)',
       light: { bg: '#fbf4e6', surface: '#fffaf0', surface2: '#f5ead2', border: '#e5d3ad', text: '#3b2600', muted: '#6e5016', accent: '#9a5c00', glow: null },
       dark: { bg: '#0b0700', surface: '#120b00', surface2: '#1a1103', border: '#3a2805', text: '#ffcf7a', muted: '#d2a659', accent: '#ffb000', glow: null, ok: '#ffd36b', bad: '#ff7a59' },
     },
     sepia: {
-      name: 'Sépia',
+      name: 'Sépia', en: 'Sepia',
       light: { bg: '#f4ecd8', surface: '#fbf5e6', surface2: '#efe4cc', border: '#dccfb0', text: '#3b2f1e', muted: '#66573d', accent: '#a0522d', glow: null },
       dark: { bg: '#1f1a12', surface: '#29231a', surface2: '#322a1f', border: '#4a3f2e', text: '#eadfc8', muted: '#bfb092', accent: '#e0956a', glow: null },
     },
@@ -104,17 +104,107 @@
       dark: { bg: '#001f1f', surface: '#3a3a3a', surface2: '#474747', border: '#1a1a1a', text: '#f0f0f0', muted: '#c8c8c8', accent: '#8fb6ff', glow: null },
     },
     swiss: {
-      name: 'Suíço',
+      name: 'Suíço', en: 'Swiss',
       light: { bg: '#ffffff', surface: '#ffffff', surface2: '#f3f3f3', border: '#111111', text: '#111111', muted: '#4d4d4d', accent: '#d40511', glow: null },
       dark: { bg: '#0b0b0b', surface: '#0b0b0b', surface2: '#181818', border: '#e8e8e8', text: '#f2f2f2', muted: '#b0b0b0', accent: '#ff3b3b', glow: null },
     },
     mono: {
-      name: 'Monocromático',
+      name: 'Monocromático', en: 'Monochrome',
       light: { bg: '#f5f5f5', surface: '#ffffff', surface2: '#f0f0f0', border: '#d9d9d9', text: '#111111', muted: '#595959', accent: '#111111', glow: null, ok: '#111111', bad: '#111111' },
       dark: { bg: '#0a0a0a', surface: '#141414', surface2: '#1c1c1c', border: '#2e2e2e', text: '#f2f2f2', muted: '#a3a3a3', accent: '#f2f2f2', glow: null, ok: '#f2f2f2', bad: '#f2f2f2' },
     },
+    luna: {
+      name: 'Windows XP (Luna)',
+      light: { bg: '#6a8fe0', surface: '#ece9d8', surface2: '#f5f4ea', border: '#7f9db9', text: '#000000', muted: '#3c3c3c', accent: '#245edb', glow: null, ok: '#2e7d1e', bad: '#b11a1a' },
+      dark: { bg: '#0a1a38', surface: '#13244a', surface2: '#1a2f5c', border: '#2f4f8c', text: '#eef3ff', muted: '#b4c3e3', accent: '#7fb1ff', glow: '#3c9b2a' },
+    },
+    platinum: {
+      name: 'Mac OS Classic',
+      light: { bg: '#cccccc', surface: '#eeeeee', surface2: '#dddddd', border: '#555555', text: '#000000', muted: '#3a3a3a', accent: '#3333aa', glow: null },
+      dark: { bg: '#1c1c1c', surface: '#2a2a2a', surface2: '#353535', border: '#666666', text: '#f0f0f0', muted: '#c2c2c2', accent: '#a5a5ff', glow: null },
+    },
+    macos: {
+      name: 'macOS',
+      light: { bg: '#e9e9ee', surface: '#ffffff', surface2: '#f5f5f7', border: '#d7d7dc', text: '#1d1d1f', muted: '#5f5f66', accent: '#007aff', glow: '#bf5af2' },
+      dark: { bg: '#151517', surface: '#232326', surface2: '#2c2c30', border: '#3a3a3f', text: '#f5f5f7', muted: '#aeaeb6', accent: '#0a84ff', glow: '#bf5af2' },
+    },
+    adwaita: {
+      name: 'GNOME (Adwaita)',
+      light: { bg: '#fafafb', surface: '#ffffff', surface2: '#ebebed', border: '#dededf', text: '#1e1e20', muted: '#5e5c64', accent: '#3584e4', glow: null },
+      dark: { bg: '#222226', surface: '#2e2e32', surface2: '#36363a', border: '#45454a', text: '#ffffff', muted: '#c0bfc4', accent: '#78aeed', glow: null },
+    },
+    breeze: {
+      name: 'KDE (Breeze)',
+      light: { bg: '#eff0f1', surface: '#fcfcfc', surface2: '#e3e5e7', border: '#bdc3c7', text: '#232629', muted: '#4f5559', accent: '#3daee9', glow: null },
+      dark: { bg: '#141618', surface: '#202326', surface2: '#292c30', border: '#3b4045', text: '#fcfcfc', muted: '#bdc3c7', accent: '#3daee9', glow: null },
+    },
+    vscode: {
+      name: 'VS Code',
+      light: { bg: '#f3f3f3', surface: '#ffffff', surface2: '#f8f8f8', border: '#e0e0e0', text: '#1f1f1f', muted: '#555555', accent: '#005fb8', glow: null },
+      dark: { bg: '#181818', surface: '#1f1f1f', surface2: '#2b2b2b', border: '#3c3c3c', text: '#d4d4d4', muted: '#a6a6a6', accent: '#3794ff', glow: null },
+    },
+    academia: {
+      name: 'Dark Academia',
+      light: { bg: '#e9dfc9', surface: '#f6efdc', surface2: '#ece1c6', border: '#c2a97a', text: '#2b1d14', muted: '#58432f', accent: '#7a1f2b', glow: null },
+      dark: { bg: '#15100b', surface: '#1f1711', surface2: '#2a1f17', border: '#4a3726', text: '#eadcc2', muted: '#bba78a', accent: '#c9a227', glow: '#7a1f2b' },
+    },
+    cockpit: {
+      name: 'Cockpit',
+      light: { bg: '#e4ecf0', surface: '#f6fafc', surface2: '#e8f0f4', border: '#9fb7c3', text: '#0b1c24', muted: '#3c5663', accent: '#00799a', glow: null },
+      dark: { bg: '#04080b', surface: '#0a1218', surface2: '#101c25', border: '#1f3a4a', text: '#cfe8f2', muted: '#86a9b8', accent: '#00d0ff', glow: '#00ffa3' },
+    },
+    vaporwave: {
+      name: 'Vaporwave',
+      light: { bg: '#fbe9ff', surface: '#fff6fe', surface2: '#f6dcfb', border: '#e6b8f0', text: '#2a1240', muted: '#5e3f78', accent: '#e0218a', glow: '#00b8e6' },
+      dark: { bg: '#1a0b2e', surface: '#24113f', surface2: '#2f1750', border: '#4b2a73', text: '#f6e8ff', muted: '#c9addf', accent: '#ff71ce', glow: '#01cdfe' },
+    },
+    zen: {
+      name: 'Zen',
+      light: { bg: '#f4efe4', surface: '#fbf9f4', surface2: '#efe9dd', border: '#ddd5c4', text: '#1c1b19', muted: '#5e5a52', accent: '#b3322a', glow: null },
+      dark: { bg: '#121110', surface: '#1a1917', surface2: '#23211e', border: '#34312b', text: '#ebe6dc', muted: '#a8a296', accent: '#e0604f', glow: null },
+    },
+    tactical: {
+      name: 'Tático', en: 'Tactical',
+      light: { bg: '#e3e1d3', surface: '#f2f0e4', surface2: '#e0ddcc', border: '#a3a088', text: '#1f2316', muted: '#474c33', accent: '#5b6b2f', glow: null, ok: '#3f6b1a' },
+      dark: { bg: '#0b0d08', surface: '#13170e', surface2: '#1b2114', border: '#34402a', text: '#d8dcc8', muted: '#a0a88c', accent: '#ffb000', glow: null, ok: '#8bc34a' },
+    },
+    blueprint: {
+      name: 'Blueprint',
+      light: { bg: '#e9f0f9', surface: '#ffffff', surface2: '#e3ecf8', border: '#9db7dc', text: '#0e2a52', muted: '#3a5780', accent: '#1554b3', glow: null },
+      dark: { bg: '#0d356b', surface: '#103f7c', surface2: '#154a8e', border: '#5c8acb', text: '#f0f6ff', muted: '#c4d6f0', accent: '#ffd84d', glow: null },
+    },
+    newspaper: {
+      name: 'Jornal', en: 'Newspaper',
+      light: { bg: '#f2eee4', surface: '#f9f7f1', surface2: '#ece8dd', border: '#1a1a1a', text: '#111111', muted: '#454545', accent: '#8b0000', glow: null },
+      dark: { bg: '#111111', surface: '#171717', surface2: '#222222', border: '#d9d9d9', text: '#ededed', muted: '#b0b0b0', accent: '#ef8a8a', glow: null },
+    },
+    material: {
+      name: 'Material You',
+      light: { bg: '#fef7ff', surface: '#ffffff', surface2: '#f3edf7', border: '#cac4d0', text: '#1d1b20', muted: '#49454f', accent: '#6750a4', glow: '#7d5260' },
+      dark: { bg: '#141218', surface: '#1d1b20', surface2: '#2b2930', border: '#49454f', text: '#e6e0e9', muted: '#cac4d0', accent: '#d0bcff', glow: '#efb8c8' },
+    },
+    fluent: {
+      name: 'Fluent',
+      light: { bg: '#eef1f6', surface: '#fbfbfb', surface2: '#f3f3f3', border: '#e0e0e0', text: '#1b1b1b', muted: '#5a5a5a', accent: '#0067c0', glow: '#8a5cf6' },
+      dark: { bg: '#1a1c22', surface: '#272727', surface2: '#2f2f2f', border: '#3d3d3d', text: '#ffffff', muted: '#c5c5c5', accent: '#4cc2ff', glow: '#8a5cf6' },
+    },
+    carbon: {
+      name: 'Carbon (IBM)',
+      light: { bg: '#f4f4f4', surface: '#ffffff', surface2: '#e8e8e8', border: '#c6c6c6', text: '#161616', muted: '#525252', accent: '#0f62fe', glow: null },
+      dark: { bg: '#161616', surface: '#262626', surface2: '#393939', border: '#525252', text: '#f4f4f4', muted: '#c6c6c6', accent: '#78a9ff', glow: null },
+    },
+    linear: {
+      name: 'Linear',
+      light: { bg: '#f7f7f9', surface: '#ffffff', surface2: '#f1f2f5', border: '#e3e4e8', text: '#1c1d21', muted: '#5f636b', accent: '#5e6ad2', glow: '#8b5cf6' },
+      dark: { bg: '#08090a', surface: '#101113', surface2: '#17181b', border: '#23252a', text: '#f7f8f8', muted: '#9a9fa8', accent: '#7c86e8', glow: '#5e6ad2' },
+    },
+    notion: {
+      name: 'Notion',
+      light: { bg: '#ffffff', surface: '#ffffff', surface2: '#f7f7f5', border: '#e9e9e7', text: '#37352f', muted: '#6b6a66', accent: '#2383e2', glow: null },
+      dark: { bg: '#191919', surface: '#202020', surface2: '#2a2a2a', border: '#373737', text: '#e6e6e5', muted: '#a3a3a3', accent: '#529cca', glow: null },
+    },
     contrast: {
-      name: 'Alto contraste',
+      name: 'Alto contraste', en: 'High contrast',
       light: { bg: '#ffffff', surface: '#ffffff', surface2: '#f0f0f0', border: '#000000', text: '#000000', muted: '#262626', accent: '#0033cc', glow: null, ok: '#005a00', bad: '#b00000' },
       dark: { bg: '#000000', surface: '#000000', surface2: '#141414', border: '#ffffff', text: '#ffffff', muted: '#e0e0e0', accent: '#ffe600', glow: null, ok: '#5cff5c', bad: '#ff6b6b' },
     },
@@ -166,14 +256,72 @@
     return dark ? '#ffffff' : '#000000';
   }
 
+  /** Cor de texto que garante contraste ≥ min sobre bg (puxa para preto ou branco). */
+  function ensure(text, bg, min) {
+    if (contrast(text, bg) >= min) return text;
+    const toward = luminance(bg) > 0.4 ? '#000000' : '#ffffff';
+    for (let t = 0.9; t >= 0; t -= 0.1) {
+      const c = mix(text, toward, t);
+      if (contrast(c, bg) >= min) return c;
+    }
+    return toward;
+  }
+
+  /**
+   * Paleta personalizada (Estúdio de cores): o usuário escolhe fundo, cartão, texto e
+   * destaque; o resto é derivado. O texto é corrigido se ficar ilegível.
+   */
+  function customPalette(c) {
+    const bg = hex(c && c.bg) ? c.bg : '#f6f3fa';
+    const surface = hex(c && c.surface) ? c.surface : bg;
+    const text = ensure(hex(c && c.text) ? c.text : '#1d1530', surface, 7);
+    const dark = luminance(surface) < 0.2;
+    return {
+      bg,
+      surface,
+      surface2: mix(text, surface, dark ? 0.07 : 0.05),
+      border: mix(text, surface, dark ? 0.18 : 0.14),
+      text,
+      muted: ensure(mix(text, surface, 0.66), surface, 4.5),
+      accent: hex(c && c.accent) ? c.accent : '#ee3d8b',
+      glow: null,
+    };
+  }
+  /** A paleta personalizada é escura? (decide o tema quando ela está em uso) */
+  const customIsDark = (c) => luminance(customPalette(c).surface) < 0.2;
+
+  /**
+   * Variantes: 'amoled' (preto puro), 'dimmed' (escuro suave), 'contrast' (mais contraste).
+   * AMOLED e suave só mudam o tema escuro.
+   */
+  function applyVariant(p, variant, dark) {
+    if (variant === 'amoled' && dark) {
+      return { ...p, bg: '#000000', surface: mix(p.surface, '#000000', 0.45), surface2: mix(p.surface2, '#000000', 0.55), border: mix(p.border, '#000000', 0.7), glow: null };
+    }
+    if (variant === 'dimmed' && dark) {
+      const lift = (c, t) => mix(c, '#3a3f4b', t);
+      const q = { ...p, bg: lift(p.bg, 0.6), surface: lift(p.surface, 0.55), surface2: lift(p.surface2, 0.5), border: lift(p.border, 0.5) };
+      q.text = ensure(mix(p.text, q.surface, 0.9), q.surface, 7);
+      q.muted = ensure(p.muted, q.surface, 4.5);
+      return q;
+    }
+    if (variant === 'contrast') {
+      const text = dark ? '#ffffff' : '#000000';
+      return { ...p, text, muted: mix(text, p.surface, 0.8), border: mix(text, p.surface, 0.55) };
+    }
+    return p;
+  }
+
   /**
    * Tokens CSS de uma paleta.
-   * @param {string} id      id da paleta (desconhecido → hiraku)
+   * @param {string} id      id da paleta (desconhecido → hiraku; 'custom' → opts.custom)
    * @param {boolean} dark
    * @param {string} [accent] destaque escolhido pelo usuário ('' = o da paleta)
+   * @param {{variant?: string, custom?: object}} [opts]
    */
-  function tokens(id, dark, accent) {
-    const p = (P[id] || P.hiraku)[dark ? 'dark' : 'light'];
+  function tokens(id, dark, accent, opts = {}) {
+    const base = id === 'custom' ? customPalette(opts.custom) : (P[id] || P.hiraku)[dark ? 'dark' : 'light'];
+    const p = applyVariant(base, opts.variant, dark);
     const acc = hex(accent) ? accent : p.accent;
     const ok = p.ok || DEFAULT_OK[dark ? 'dark' : 'light'];
     const bad = p.bad || DEFAULT_BAD[dark ? 'dark' : 'light'];
@@ -190,7 +338,7 @@
       '--bad': bad,
       // no escuro, mistura com o fundo (não com a superfície, que pode ter matiz forte)
       // para o verde/vermelho das linhas resolvidas continuar reconhecível
-      '--ok-bg': p.okBg || (dark ? mix(ok, p.bg, 0.2) : mix(ok, p.surface, 0.13)),
+      '--ok-bg': (opts.variant ? null : p.okBg) || (dark ? mix(ok, p.bg, 0.2) : mix(ok, p.surface, 0.13)),
       '--bad-bg': dark ? mix(bad, p.bg, 0.2) : mix(bad, p.surface, 0.11),
       '--cfm-accent': acc,
       '--cfm-on-accent': onColor(acc),
@@ -203,5 +351,9 @@
 
   const ids = Object.keys(P);
 
-  return { PALETTES: P, ids, tokens, contrast, mix, linkFor, onColor, hex };
+  const VARIANTS = ['normal', 'dimmed', 'amoled', 'contrast'];
+  /** Nome da paleta no idioma da interface. */
+  const paletteName = (id, lang) => (P[id] ? (lang === 'pt' ? P[id].name : P[id].en || P[id].name) : id);
+
+  return { PALETTES: P, ids, VARIANTS, paletteName, tokens, contrast, mix, linkFor, onColor, hex, customPalette, customIsDark, ensure };
 });
