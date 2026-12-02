@@ -223,3 +223,111 @@ test('solvedIndex e problemKeyFromPath (página do problema)', () => {
   assert.equal(S.problemKeyFromPath('/group/abc/contest/123/problem/C'), '123C');
   assert.equal(S.problemKeyFromPath('/contest/1950/standings'), null);
 });
+
+/* ------------------------------ insights (0.7.0) ------------------------------ */
+
+const ins = (() => {
+  const L = [];
+  const add = (d, h, c, i, v, rating, tags = ['dp']) => L.push(sub(at(2026, 11, d, h), c, i, v, { rating, tags }));
+  // 1200: 4 tentados, 3 resolvidos (75%) · 1400: 4 tentados, 1 resolvido (25%)
+  add(1, 10, 500, 'A', 'OK', 1200);
+  add(1, 10, 501, 'A', 'OK', 1200);
+  add(2, 10, 502, 'A', 'WRONG_ANSWER', 1200);
+  add(2, 11, 502, 'A', 'TIME_LIMIT_EXCEEDED', 1200);
+  add(4, 10, 502, 'A', 'OK', 1200); // voltou 2 dias depois, depois de WA e TLE
+  add(3, 10, 503, 'A', 'WRONG_ANSWER', 1200);
+  add(5, 14, 600, 'B', 'OK', 1400, ['greedy']);
+  add(5, 14, 601, 'B', 'WRONG_ANSWER', 1400, ['greedy']);
+  add(5, 14, 602, 'B', 'WRONG_ANSWER', 1400, ['greedy']);
+  add(5, 14, 603, 'B', 'RUNTIME_ERROR', 1400, ['greedy']);
+  return S.summarize(L.reverse(), NOW);
+})();
+
+test('curva de aproveitamento e teto de dificuldade', () => {
+  const c = S.difficultyCurve(ins);
+  assert.deepEqual(c.rows.map((r) => [r.rating, r.attempted, r.solved]), [[1200, 4, 3], [1400, 4, 1]]);
+  assert.equal(c.ceiling, 1200, 'maior faixa com 3+ tentados e ≥ 50%');
+  assert.equal(c.dropAt, 1400);
+});
+
+test('depuração: tempo até o AC, voltou outro dia, abandono e veredicto antes do AC', () => {
+  const d = S.debugging(ins);
+  assert.equal(d.retried, 1);
+  assert.equal(d.cameBack, 1);
+  assert.equal(d.medianToAC, 2 * S.DAY);
+  assert.deepEqual(d.lastBefore, { TIME_LIMIT_EXCEEDED: 1 });
+  assert.deepEqual(d.recoveredAfter, { WRONG_ANSWER: 1, TIME_LIMIT_EXCEEDED: 1 });
+  assert.equal(d.unsolved, 4);
+  assert.equal(d.abandonRate, 4 / 8);
+  assert.equal(d.mostAttempted[0].key, '502A');
+});
+
+test('períodos do dia, linguagens, recordes e comparação de períodos', () => {
+  const p = Object.fromEntries(S.periods(ins).map((x) => [x.id, x]));
+  assert.equal(p.morning.subs, 6);
+  assert.equal(p.afternoon.subs, 4);
+  assert.equal(p.afternoon.ac, 1);
+  const l = S.languages(ins);
+  assert.equal(l[0].lang, 'C++');
+  assert.equal(l[0].solved, 4);
+  const r = S.records(ins);
+  assert.deepEqual(r.bestDay, { date: '2026-11-01', n: 2 });
+  assert.equal(r.hardest.rating, 1400);
+  const cmp = S.comparePeriods(ins, NOW, 30);
+  assert.equal(cmp.current.solved, 4);
+  assert.equal(cmp.previous.solved, 0);
+  assert.equal(cmp.current.activeDays, 5);
+});
+
+test('sessões: envios separados por mais de 45 min viram outra sessão', () => {
+  const ss = S.sessions(ins);
+  assert.equal(ss.count, 6, 'dias 1, 3, 4 e 5, e duas no dia 2 (10h e 11h: 60 min > 45)');
+  assert.equal(ss.best.solved, 2);
+});
+
+test('nível por mês, velocidade de aprendizado e regularidade', () => {
+  const lr = S.learning(ins);
+  assert.equal(lr.medianByMonth['2026-11'], 1200);
+  assert.equal(lr.velocity, null, 'um mês só não dá tendência');
+  assert.equal(Math.round(S.slope([{ x: 0, y: 1000 }, { x: 1, y: 1100 }, { x: 2, y: 1200 }])), 100);
+  const c = S.consistency(ins, NOW, 4);
+  assert.equal(c.weeks, 4);
+  assert.ok(c.activeWeeks >= 1 && c.index > 0 && c.index <= 100);
+});
+
+test('habilidades: amostra pequena não vira domínio; diagnóstico e plano de treino', () => {
+  const sk = Object.fromEntries(S.skills(ins).map((x) => [x.id, x]));
+  assert.equal(sk.dp.attempted, 4);
+  assert.equal(sk.dp.solved, 3);
+  assert.equal(sk.greedy.status, 'weak', '1 de 4');
+  assert.equal(sk.graphs.status, 'nodata');
+  assert.ok(sk.dp.score < 60, '3 resolvidos ainda não é "forte"');
+  const problems = [
+    { contestId: 900, index: 'A', name: 'greedy 1300', rating: 1300, tags: ['greedy'] },
+    { contestId: 900, index: 'B', name: 'dp 1300', rating: 1300, tags: ['dp'] },
+    { contestId: 601, index: 'B', name: 'já tentado', rating: 1300, tags: ['greedy'] },
+  ];
+  const plan = S.trainingPlan(ins, problems, [{ contestId: 900, index: 'A', solvedCount: 9 }]);
+  assert.equal(plan.target, 1300, 'teto 1200 + 100');
+  assert.equal(plan.focus[0], 'greedy');
+  assert.deepEqual(plan.picks.map((p) => p.name).sort(), ['dp 1300', 'greedy 1300'].filter((n) => plan.focus.some((f) => S.SKILLS[f].some((t) => n.startsWith(t)))).sort());
+  assert.ok(plan.daily >= 1);
+});
+
+test('contests: divisão, sequências, desvio e projeção (estimativa)', () => {
+  assert.equal(S.division('Codeforces Round 937 (Div. 4)'), 'Div. 4');
+  assert.equal(S.division('Educational Codeforces Round 194 (Rated for Div. 2)'), 'Educational');
+  assert.equal(S.division('Codeforces Round 1000 (Div. 1 + Div. 2)'), 'Div. 1+2');
+  assert.equal(S.division('Good Bye 2025'), 'other');
+  const r = (i, o, n, rank, name) => ({ contestId: i, contestName: name, rank, oldRating: o, newRating: n, ratingUpdateTimeSeconds: NOW - (10 - i) * 15 * S.DAY });
+  const hist = [r(1, 0, 900, 900, 'R (Div. 3)'), r(2, 900, 1000, 800, 'R (Div. 3)'), r(3, 1000, 1080, 700, 'R (Div. 2)'), r(4, 1080, 1150, 600, 'R (Div. 2)'), r(5, 1150, 1120, 650, 'R (Div. 2)')];
+  const c = S.contestInsights(hist, NOW);
+  assert.equal(c.bestUpStreak, 4);
+  assert.equal(c.worstDownStreak, 1);
+  assert.deepEqual(c.byDivision.map((x) => [x.div, x.count]), [['Div. 2', 3], ['Div. 3', 2]]);
+  assert.ok(c.projection.perContest > 0);
+  assert.equal(c.projection.nextAt, 1200);
+  assert.ok(c.projection.contestsToNext >= 1);
+  const st = S.stagnation(ins, hist, NOW);
+  assert.ok(Array.isArray(st));
+});

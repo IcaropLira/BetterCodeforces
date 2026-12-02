@@ -186,13 +186,14 @@ function toBase64(buf) {
  * Baixa o logo/selo (só https em domínios do Codeforces), tira o fundo branco e
  * clareia a tinta escura sem mexer nas cores vivas. Devolve um data URL PNG.
  */
-async function handleBrand(url, mode) {
+async function handleBrand(url, mode, ink) {
   let u;
   try { u = new URL(url); } catch (e) { return { ok: false }; }
   if (u.protocol !== 'https:' || !ICON_HOST.test(u.hostname)) return { ok: false };
   mode = mode === 'logo' ? 'logo' : 'badge';
 
-  const key = `${mode}|${url}`;
+  const okInk = ink && [ink.r, ink.g, ink.b].every((v) => Number.isInteger(v) && v >= 0 && v <= 255) ? { r: ink.r, g: ink.g, b: ink.b } : null;
+  const key = `${mode}|${okInk ? `${okInk.r},${okInk.g},${okInk.b}` : ''}|${url}`;
   if (brandCache.has(key)) return { ok: true, dataUrl: brandCache.get(key) };
 
   try {
@@ -207,7 +208,7 @@ async function handleBrand(url, mode) {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(bmp, 0, 0, w, h);
     const frame = ctx.getImageData(0, 0, w, h);
-    globalThis.CFM_COLOR.recolorBrand(frame.data, w, h, mode);
+    globalThis.CFM_COLOR.recolorBrand(frame.data, w, h, mode, okInk || undefined);
     ctx.putImageData(frame, 0, 0);
     const out = await canvas.convertToBlob({ type: 'image/png' });
     const dataUrl = 'data:image/png;base64,' + toBase64(await out.arrayBuffer());
@@ -222,7 +223,7 @@ async function handleBrand(url, mode) {
 
 ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'cfm-brand') {
-    handleBrand(String(msg.url || ''), msg.mode).then(sendResponse, () => sendResponse({ ok: false }));
+    handleBrand(String(msg.url || ''), msg.mode, msg.ink).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
   }
   if (msg && msg.type === 'translate') {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "icons": {
@@ -18,7 +18,9 @@
       "32": "icons/icon32.png"
     }
   },
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "*://codeforces.com/*",
     "*://*.codeforces.com/*",
@@ -36,12 +38,17 @@
         "*://*.codeforces.com/*",
         "*://codeforc.es/*"
       ],
-      "css": ["content/theme.css"],
+      "css": [
+        "content/theme.css",
+        "content/styles.css"
+      ],
       "js": [
         "shared/defaults.js",
         "shared/i18n.js",
         "shared/color.js",
         "shared/stats.js",
+        "shared/palettes.js",
+        "shared/looks.js",
         "shared/tex-protect.js",
         "content/mark.js",
         "content/contrast.js",
@@ -60,8 +67,22 @@
   ],
   "commands": {
     "toggle-translate": {
-      "suggested_key": { "default": "Alt+Shift+T" },
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
       "description": "__MSG_commandToggle__"
     }
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "*://codeforces.com/*",
+        "*://*.codeforces.com/*",
+        "*://codeforc.es/*"
+      ]
+    }
+  ]
 }

@@ -244,11 +244,116 @@
   const card = (title, body, extra) => h('section', { class: 'cfm-an-card' }, h('header', {}, h('h3', {}, title), extra || null), body);
   const kpi = (label, value, sub) => h('div', { class: 'cfm-an-kpi' }, h('span', { class: 'cfm-an-kpi-l' }, label), h('b', {}, value), sub ? h('small', {}, sub) : null);
 
-  function overview() {
-    const { sum, info, ratingHist } = state;
-    const verdictName = (v) => T(`v_${v}`) !== `v_${v}` ? T(`v_${v}`) : v.replace(/_/g, ' ').toLowerCase();
+  const wide = (title, body, extra) => {
+    const c = card(title, body, extra);
+    c.classList.add('cfm-an-wide');
+    return c;
+  };
+  const tone = (d) => (d > 0 ? 'cfm-an-up' : d < 0 ? 'cfm-an-down' : ''); // a cor segue o sinal
+  const signed = (d) => (d == null ? '—' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}`);
+  const monthShort = (m) => new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'short' });
+  const monthLong = (m) => new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const empty = (k, p) => h('p', { class: 'cfm-an-empty' }, T(k, p));
+  const skillName = (id) => T(`sk_${id}`);
 
-    const kpis = h('div', { class: 'cfm-an-kpis' },
+  /** Insights calculados uma vez por carga (as abas só montam a parte visual). */
+  function insights() {
+    if (state.ins) return state.ins;
+    const { sum, ratingHist } = state;
+    state.ins = {
+      curve: S.difficultyCurve(sum),
+      debug: S.debugging(sum),
+      learn: S.learning(sum),
+      cons: S.consistency(sum),
+      periods: S.periods(sum),
+      sessions: S.sessions(sum, { since: Date.now() / 1000 - 90 * DAY }),
+      records: S.records(sum),
+      cmp: S.comparePeriods(sum),
+      langs: S.languages(sum),
+      skills: S.skills(sum),
+      stag: S.stagnation(sum, ratingHist),
+      contests: S.contestInsights(ratingHist),
+    };
+    return state.ins;
+  }
+
+  /* ------------------------------ gráficos novos ------------------------------ */
+
+  /** Radar de habilidades (0–100). Eixos sem dados ficam tracejados. */
+  function radar(list) {
+    const W = 340;
+    const H = 300;
+    const cx = W / 2;
+    const cy = H / 2 + 4;
+    const R = 104;
+    const n = list.length;
+    const pt = (i, v) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v];
+    };
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'cfm-an-svg cfm-an-radar', role: 'img', 'aria-label': T('anRadar') });
+    for (const lv of [0.25, 0.5, 0.75, 1]) {
+      svg.append(s('polygon', { points: list.map((_, i) => pt(i, lv).join(',')).join(' '), class: 'cfm-an-grid', fill: 'none' }));
+    }
+    list.forEach((x, i) => {
+      const [ex, ey] = pt(i, 1);
+      svg.append(s('line', { x1: cx, y1: cy, x2: ex, y2: ey, class: 'cfm-an-grid' }));
+      const [lx, ly] = pt(i, 1.16);
+      const anchor = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
+      svg.append(s('text', { x: lx, y: ly + 4, class: `cfm-an-axis${x.status === 'nodata' ? ' cfm-an-faint' : ''}`, 'text-anchor': anchor }, skillName(x.id)));
+    });
+    const poly = list.map((x, i) => pt(i, Math.max(0.03, x.score / 100)).join(',')).join(' ');
+    svg.append(s('polygon', { points: poly, class: 'cfm-an-radar-area' }));
+    list.forEach((x, i) => {
+      const [px, py] = pt(i, Math.max(0.03, x.score / 100));
+      svg.append(s('circle', { cx: px, cy: py, r: 4, class: 'cfm-an-radar-dot' }));
+      const [hx, hy] = pt(i, 0.9);
+      svg.append(s('circle', {
+        cx: hx, cy: hy, r: 18, fill: 'transparent',
+        'data-cfm-tip': T('anSkillTip', { s: skillName(x.id), score: x.score, a: x.attempted, n: x.solved }),
+      }));
+    });
+    return svg;
+  }
+
+  /** Barras divergentes (variação de rating), positivas para cima. */
+  function dbars(data, { height = 170 } = {}) {
+    const W = 440;
+    const H = height;
+    const padL = 34;
+    const max = niceMax(Math.max(1, ...data.map((d) => Math.abs(d.value))));
+    const mid = H / 2;
+    const y = (v) => mid - (v / max) * (mid - 8);
+    const step = (W - padL) / Math.max(1, data.length);
+    const bw = Math.max(2, step - 2);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'cfm-an-svg', role: 'img' });
+    for (const v of [max, 0, -max]) {
+      svg.append(s('line', { x1: padL, x2: W, y1: y(v), y2: y(v), class: 'cfm-an-grid' }));
+      svg.append(s('text', { x: padL - 6, y: y(v) + 4, class: 'cfm-an-axis', 'text-anchor': 'end' }, v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0'));
+    }
+    data.forEach((d, i) => {
+      const x = padL + i * step + (step - bw) / 2;
+      const top = Math.min(y(d.value), mid);
+      const hgt = Math.max(1, Math.abs(y(d.value) - mid));
+      svg.append(s('rect', { x, y: top, width: bw, height: hgt, rx: Math.min(2, bw / 2), class: d.value >= 0 ? 'cfm-an-pos' : 'cfm-an-neg' }));
+      svg.append(s('rect', { x: padL + i * step, y: 0, width: step, height: H, fill: 'transparent', 'data-cfm-tip': d.tip }));
+    });
+    return svg;
+  }
+
+  /** Tabela simples; cols: [{ label, get(row), num? }] */
+  function table(rows, cols) {
+    return h('div', { class: 'cfm-an-tblwrap' },
+      h('table', { class: 'cfm-an-tbl' },
+        h('thead', {}, h('tr', {}, cols.map((c) => h('th', { class: c.num ? 'num' : '' }, c.label)))),
+        h('tbody', {}, rows.map((r) => h('tr', {}, cols.map((c) => h('td', { class: c.num ? 'num' : '' }, c.get(r))))))));
+  }
+
+  /* ------------------------------ cartões ------------------------------ */
+
+  function kpiRow() {
+    const { sum, info, ratingHist } = state;
+    return h('div', { class: 'cfm-an-kpis' },
       kpi(T('anSolved'), fmt(sum.solved), T('anOfSubs', { n: fmt(sum.total) })),
       kpi(T('an30'), fmt(sum.solved30), T('an7', { n: sum.solved7 })),
       kpi(T('anStreak'), T('anDaysN', { n: sum.streak }), T('anLongest', { n: sum.longestStreak })),
@@ -261,8 +366,10 @@
       kpi(T('anFirstTry'), pct(sum.firstTryRate), T('anTriesPer', { n: fmt1(sum.triesPerSolved) })),
       kpi(T('an365'), fmt(sum.solved365), T('an90', { n: fmt(sum.solved90) })),
       kpi(T('anUpsolve'), fmt(sum.upsolve.length), T('anUpsolveSub')));
+  }
 
-    // calendário
+  function calendarCard() {
+    const { sum } = state;
     let calMode = settings.heatmapMode && settings.heatmapMode !== 'cf' ? settings.heatmapMode : 'solved';
     const calBox = h('div', { class: 'cfm-an-calbox' });
     const calFrom = S.addDays(S.dayKey(Date.now() / 1000), -(52 * 7 + new Date().getDay()));
@@ -270,33 +377,99 @@
     const calSelect = h('select', { class: 'cfm-hm-select', 'aria-label': T('hmColorBy'), onchange: (e) => { calMode = e.target.value; drawCal(); } },
       S.HEAT_MODES.filter((m) => m !== 'cf').map((m) => h('option', { value: m, selected: m === calMode }, T(`hm_${m}`))));
     drawCal();
+    return card(T('anCalendar'), calBox, calSelect);
+  }
 
-    // dificuldade
-    const buckets = [];
-    for (let r = 800; r <= 3500; r += 100) buckets.push(r);
-    const diff = vbars(buckets.map((r) => ({
-      label: String(r), value: sum.byRating[r] || 0, color: S.rankColor(r, isDark()),
-      tip: T('anDiffTip', { r, n: sum.byRating[r] || 0 }),
-    })), { labelEvery: 3 });
+  /** Últimos 30 dias × 30 anteriores. */
+  function compareCard() {
+    const { current: a, previous: b } = insights().cmp;
+    const row = (label, x, y, show, better = 1) => {
+      const d = x != null && y != null ? x - y : null;
+      const cls = d == null || Math.abs(d) < 1e-9 ? '' : d * better > 0 ? 'cfm-an-up' : 'cfm-an-down';
+      return h('tr', {},
+        h('th', {}, label),
+        h('td', { class: 'num' }, show(x)),
+        h('td', { class: 'num' }, show(y)),
+        h('td', { class: `num ${cls}` }, d == null ? '—' : d > 0 ? '▲' : d < 0 ? '▼' : '='));
+    };
+    const p = (v) => (v == null ? '—' : pct(v));
+    const n = (v) => (v == null ? '—' : fmt(v));
+    return card(T('anCompare30'), h('div', { class: 'cfm-an-tblwrap' }, h('table', { class: 'cfm-an-tbl cfm-an-pp' },
+      h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', { class: 'num' }, T('anNow30')), h('th', { class: 'num' }, T('anPrev30')), h('th', {}, ''))),
+      h('tbody', {},
+        row(T('anSolved'), a.solved, b.solved, n),
+        row(T('anActive'), a.activeDays, b.activeDays, n),
+        row(T('anLevelAvg'), a.level, b.level, n),
+        row(T('anHardest'), a.hardest, b.hardest, n),
+        row(T('anAcRate'), a.acRate, b.acRate, p),
+        row(T('anFirstTry'), a.firstTry, b.firstTry, p)))));
+  }
 
-    const months = Object.entries(sum.perMonth).map(([m, n]) => ({
-      label: new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'short' }),
-      value: n,
-      tip: `${new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}: ${T('hmSolvedN', { n })}`,
-    }));
+  function recordsCard() {
+    const r = insights().records;
+    const day = (k) => new Date(`${k}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    if (!r.firstSolved) return card(T('anRecords'), empty('anNoData'));
+    return card(T('anRecords'), h('dl', { class: 'cfm-an-dl' },
+      r.bestDay ? [h('dt', {}, T('anRecDay')), h('dd', {}, h('b', {}, T('hmSolvedN', { n: r.bestDay.n })), h('small', {}, ` · ${day(r.bestDay.date)}`))] : null,
+      r.bestMonth ? [h('dt', {}, T('anRecMonth')), h('dd', {}, h('b', {}, fmt(r.bestMonth.n)), h('small', {}, ` · ${monthLong(r.bestMonth.month)}`))] : null,
+      r.hardest ? [h('dt', {}, T('anRecHardest')), h('dd', {}, ratingChip(r.hardest.rating), ' ', r.hardest.url ? h('a', { href: r.hardest.url }, r.hardest.name) : r.hardest.name)] : null,
+      h('dt', {}, T('anRecStreak')), h('dd', {}, h('b', {}, T('anDaysN', { n: r.longestStreak }))),
+      h('dt', {}, T('anRecFirst')), h('dd', {}, day(r.firstSolved))));
+  }
 
-    const tags = Object.entries(sum.byTag).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([label, value]) => ({ label, value }));
-    const verdicts = Object.entries(sum.verdicts).sort((a, b) => b[1] - a[1]).slice(0, 8)
-      .map(([v, value]) => ({ label: verdictName(v), value, color: v === 'OK' ? 'var(--cfm-an-ok)' : null }));
-    const langs = Object.entries(sum.langs).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value }));
+  function stagnationCard() {
+    const flags = insights().stag;
+    const text = (f) => {
+      if (f.id === 'rating') return T('anStagRating', { n: signed(f.n) });
+      if (f.id === 'level') return T('anStagLevel', { n: signed(f.n) });
+      if (f.id === 'volume') return T('anStagVolume', { n: f.n, m: f.m });
+      if (f.id === 'tags') return T('anStagTags', { t: f.tags.join(', ') });
+      if (f.id === 'easier') return T('anStagEasier', { n: f.n, m: f.m });
+      return f.id;
+    };
+    return card(T('anStag'), flags.length
+      ? h('ul', { class: 'cfm-an-alerts' }, flags.map((f) => h('li', {}, h('span', { class: 'cfm-an-alert-i', 'aria-hidden': 'true' }, '!'), text(f))))
+      : h('p', { class: 'cfm-an-good' }, h('span', { class: 'cfm-an-alert-i ok', 'aria-hidden': 'true' }, '✓'), T('anStagNone')));
+  }
 
-    const trying = sum.tryingNow.length
+  /** Plano de treino com problemas da faixa-alvo nas áreas de foco. */
+  function planCard() {
+    const { sum } = state;
+    const base = S.trainingPlan(sum, [], []);
+    const picks = h('div', {}, empty('anLoading'));
+    (async () => {
+      try {
+        const ps = await API().problemset();
+        const plan = S.trainingPlan(sum, ps.problems, ps.problemStatistics);
+        picks.replaceChildren(plan.picks.length
+          ? h('ul', { class: 'cfm-an-list' }, plan.picks.map((p) =>
+              h('li', {}, ratingChip(p.rating), h('a', { href: p.url }, p.name), h('small', {}, p.skill ? skillName(p.skill) : ''))))
+          : empty('anNoSuggest'));
+      } catch (e) {
+        picks.replaceChildren(h('p', { class: 'cfm-an-empty' }, e.message));
+      }
+    })();
+    return wide(T('anPlan'), h('div', { class: 'cfm-an-plan' },
+      h('dl', { class: 'cfm-an-dl' },
+        h('dt', {}, T('anPlanTarget')), h('dd', {}, ratingChip(base.target), h('small', {}, ` ${T('anPlanTargetSub')}`)),
+        h('dt', {}, T('anPlanFocus')), h('dd', {}, base.focus.map(skillName).join(' · ') || '—'),
+        h('dt', {}, T('anPlanDaily')), h('dd', {}, T('anPlanDailyV', { n: base.daily, w: base.weekly })),
+        h('dt', {}, T('anPlanUpsolve')), h('dd', {}, base.upsolve ? T('anPlanUpsolveV', { n: base.upsolve }) : T('anNoUpsolve'))),
+      h('div', {}, h('h4', {}, T('anPlanPicks')), picks)));
+  }
+
+  function tryingCard() {
+    const { sum } = state;
+    return card(T('anTrying'), sum.tryingNow.length
       ? h('ul', { class: 'cfm-an-list' }, sum.tryingNow.slice(0, 8).map((t) =>
           h('li', {}, ratingChip(t.rating), t.url ? h('a', { href: t.url }, t.name) : h('span', {}, t.name),
             h('small', {}, `${T('anTries', { n: t.tries })} · ${ago(t.ts)}`))))
-      : h('p', { class: 'cfm-an-empty' }, T('anNothingTrying'));
+      : empty('anNothingTrying'));
+  }
 
-    const sugBox = h('div', { class: 'cfm-an-sug' }, h('p', { class: 'cfm-an-empty' }, T('anLoading')));
+  function suggestCard() {
+    const { sum } = state;
+    const sugBox = h('div', { class: 'cfm-an-sug' }, empty('anLoading'));
     const sugTag = h('select', { class: 'cfm-hm-select', 'aria-label': T('anTag') },
       h('option', { value: '' }, T('anAnyTag')),
       Object.keys(sum.byTag).sort().map((t) => h('option', { value: t }, t)));
@@ -304,66 +477,128 @@
       try {
         const ps = await API().problemset();
         const list = S.suggest(ps.problems, ps.problemStatistics, sum, { count: 8, tag: sugTag.value || null });
-        const base = sum.avgRecent || sum.maxRating || 1000;
-        const lo = Math.max(800, Math.round(base / 100) * 100);
+        const b = sum.avgRecent || sum.maxRating || 1000;
+        const lo = Math.max(800, Math.round(b / 100) * 100);
         sugBox.replaceChildren(
           h('p', { class: 'cfm-an-note' }, T('anSuggestRange', { lo, hi: lo + 300 })),
           list.length
             ? h('ul', { class: 'cfm-an-list' }, list.map((p) =>
                 h('li', {}, ratingChip(p.rating), h('a', { href: p.url }, p.name), h('small', {}, T('anSolvedBy', { n: fmt(p.solvedBy) })))))
-            : h('p', { class: 'cfm-an-empty' }, T('anNoSuggest')));
+            : empty('anNoSuggest'));
       } catch (e) {
         sugBox.replaceChildren(h('p', { class: 'cfm-an-empty' }, e.message));
       }
     };
     sugTag.addEventListener('change', drawSug);
     drawSug();
+    return card(T('anSuggest'), sugBox, sugTag);
+  }
 
-    // ritmo
-    const pace = hbars([
-      { label: T('anPace30'), value: +sum.perDay.d30.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d30), p: T('anPace30') }) },
-      { label: T('anPace90'), value: +sum.perDay.d90.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d90), p: T('anPace90') }) },
-      { label: T('anPace365'), value: +sum.perDay.d365.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d365), p: T('anPace365') }) },
-      { label: T('anPaceActive'), value: +sum.perDay.active30.toFixed(2), tip: T('anPaceActiveTip', { n: fmt1(sum.perDay.active30) }) },
-    ]);
+  function upsolveCard() {
+    const { sum } = state;
+    return card(T('anUpsolveTitle'), sum.upsolve.length
+      ? h('ul', { class: 'cfm-an-list' }, sum.upsolve.slice(0, 8).map((u) =>
+          h('li', {}, ratingChip(u.rating), u.url ? h('a', { href: u.url }, u.name) : h('span', {}, u.name), h('small', {}, ago(u.ts)))))
+      : empty('anNoUpsolve'));
+  }
 
-    // dia da semana (começando na segunda) e horário
-    const wd = [1, 2, 3, 4, 5, 6, 0];
-    const wdName = (d) => new Date(2026, 10, 15 + d).toLocaleDateString(undefined, { weekday: 'short' }).replace('.', '');
-    const week = vbars(wd.map((d) => ({ label: wdName(d), value: sum.weekdaySolved[d], tip: `${wdName(d)}: ${T('hmSolvedN', { n: sum.weekdaySolved[d] })}` })), { height: 160 });
-    const hours = vbars(sum.hours.map((n, hr) => ({ label: `${hr}h`, value: n, tip: T('anHourTip', { h: hr, n }) })), { height: 160, labelEvery: 3 });
+  function monthsCard() {
+    const months = Object.entries(state.sum.perMonth).map(([m, n]) => ({ label: monthShort(m), value: n, tip: `${monthLong(m)}: ${T('hmSolvedN', { n })}` }));
+    return card(T('anByMonth'), vbars(months));
+  }
 
-    // nível mês a mês (na cor do rank) e acumulado
-    const lvl = vbars(Object.entries(sum.levelByMonth).map(([m, v]) => ({
-      label: new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'short' }),
-      value: v || 0,
-      color: v ? S.rankColor(v, isDark()) : null,
-      tip: `${new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}: ${v ? T('anLevelTip', { n: v }) : T('anNoRated')}`,
-    })), { height: 160 });
-    const cum = vbars(Object.entries(sum.cumulative).map(([m, v]) => ({
-      label: new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'short' }),
-      value: v,
-      tip: `${new Date(`${m}-15T12:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}: ${T('anCumTip', { n: fmt(v) })}`,
-    })), { height: 160 });
+  /* --- habilidades --- */
 
-    // tags: mais fortes e mais fracas (entre as que você tentou pelo menos 3 vezes)
-    const ts = S.tagStrength(sum.tagStats);
+  function skillsCard() {
+    const list = insights().skills;
+    const statusTxt = (x) => T(`skst_${x.status}`);
+    const rows = list.slice().sort((a, b) => b.score - a.score);
+    return wide(T('anSkills'), h('div', { class: 'cfm-an-skills' },
+      h('div', { class: 'cfm-an-radarbox' }, radar(list)),
+      table(rows, [
+        { label: T('anSkill'), get: (x) => skillName(x.id) },
+        { label: T('anScore'), num: true, get: (x) => h('span', { class: 'cfm-an-meter', style: `--v:${x.score}%` }, h('i', {}), String(x.score)) },
+        { label: T('anSolvedTried'), num: true, get: (x) => `${x.solved}/${x.attempted}` },
+        { label: T('anLevelAvg'), num: true, get: (x) => (x.level ? ratingChip(x.level) : '—') },
+        { label: T('anStatus'), get: (x) => h('span', { class: `cfm-an-st ${x.status}` }, statusTxt(x)) },
+      ])),
+      h('small', {}, T('anSkillsNote')));
+  }
+
+  function curveCard() {
+    const c = insights().curve;
+    const rows = c.rows.filter((r) => r.rating <= 3500);
+    if (!rows.length) return card(T('anCurve'), empty('anNoData'));
+    const bars = vbars(rows.map((r) => ({
+      label: String(r.rating),
+      value: Math.round(r.rate * 100),
+      color: r.attempted < 3 ? 'var(--an-border)' : r.rate >= 0.5 ? S.rankColor(r.rating, isDark()) : '#e5484d',
+      tip: T('anCurveTip', { r: r.rating, n: r.solved, a: r.attempted, p: pct(r.rate) }),
+    })), { labelEvery: rows.length > 14 ? 3 : rows.length > 7 ? 2 : 1 });
+    return card(T('anCurve'), h('div', {},
+      h('p', { class: 'cfm-an-note' },
+        c.ceiling ? T('anCeiling', { r: c.ceiling }) : T('anNoCeiling'),
+        c.dropAt ? ` ${T('anDropAt', { r: c.dropAt })}` : ''),
+      bars,
+      h('small', {}, T('anCurveNote'))));
+  }
+
+  function difficultyCard() {
+    const { sum } = state;
+    const buckets = [];
+    for (let r = 800; r <= 3500; r += 100) buckets.push(r);
+    return card(T('anByDifficulty'), vbars(buckets.map((r) => ({
+      label: String(r), value: sum.byRating[r] || 0, color: S.rankColor(r, isDark()),
+      tip: T('anDiffTip', { r, n: sum.byRating[r] || 0 }),
+    })), { labelEvery: 3 }));
+  }
+
+  function tagsCard() {
+    const tags = Object.entries(state.sum.byTag).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([label, value]) => ({ label, value }));
+    return card(T('anTags'), tags.length ? hbars(tags) : h('p', { class: 'cfm-an-empty' }, '—'));
+  }
+
+  function tagStrengthCard() {
+    const ts = S.tagStrength(state.sum.tagStats);
     const tagRow = (x) => h('li', { 'data-cfm-tip': T('anTagTip', { tag: x.tag, s: x.solved, t: x.total }) },
       h('span', { class: 'cfm-an-chip', style: `--c:${x.rate >= 0.8 ? 'var(--cfm-an-ok)' : x.rate < 0.5 ? '#e5484d' : 'var(--an-muted)'}` }, pct(x.rate)),
       h('span', {}, x.tag), h('small', {}, `${x.solved}/${x.total}`));
     const strong = ts.slice().sort((a, b) => b.rate - a.rate || b.total - a.total).slice(0, 5);
     const weak = ts.slice().sort((a, b) => a.rate - b.rate || b.total - a.total).filter((x) => x.rate < 1).slice(0, 5);
-    const tagsSW = ts.length
+    return card(T('anTagStrength'), ts.length
       ? h('div', { class: 'cfm-an-two' },
           h('div', {}, h('h4', {}, T('anStrong')), h('ul', { class: 'cfm-an-list' }, strong.map(tagRow))),
-          h('div', {}, h('h4', {}, T('anWeak')), weak.length ? h('ul', { class: 'cfm-an-list' }, weak.map(tagRow)) : h('p', { class: 'cfm-an-empty' }, T('anNoWeak'))))
-      : h('p', { class: 'cfm-an-empty' }, T('anTagsFew'));
+          h('div', {}, h('h4', {}, T('anWeak')), weak.length ? h('ul', { class: 'cfm-an-list' }, weak.map(tagRow)) : empty('anNoWeak')))
+      : empty('anTagsFew'));
+  }
 
-    // contests
-    const cs = S.contestStats(ratingHist);
-    const tone = (d) => (d > 0 ? 'cfm-an-up' : d < 0 ? 'cfm-an-down' : ''); // a cor segue o sinal
-    const signed = (d) => `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}`;
-    const contests = cs.count
+  function learningCard() {
+    const lr = insights().learn;
+    const bars = vbars(Object.entries(lr.medianByMonth).map(([m, v]) => ({
+      label: monthShort(m),
+      value: v || 0,
+      color: v ? S.rankColor(v, isDark()) : null,
+      tip: `${monthLong(m)}: ${v ? T('anMedianTip', { n: v }) : T('anNoRated')}`,
+    })), { height: 160 });
+    const v = lr.velocity;
+    return card(T('anLearning'), h('div', {},
+      h('p', { class: 'cfm-an-note' },
+        v == null ? T('anVelocityNone') : h('span', {}, T('anVelocity'), ' ', h('b', { class: tone(v) }, T('anPerMonthV', { n: signed(v) }))),
+        lr.bestMonth ? ` · ${T('anBestLevelMonth', { m: monthLong(lr.bestMonth.month), n: lr.bestMonth.level })}` : ''),
+      bars));
+  }
+
+  function cumulativeCard() {
+    return card(T('anCumulative'), vbars(Object.entries(state.sum.cumulative).map(([m, v]) => ({
+      label: monthShort(m), value: v, tip: `${monthLong(m)}: ${T('anCumTip', { n: fmt(v) })}`,
+    })), { height: 160 }));
+  }
+
+  /* --- contests --- */
+
+  function contestsCard() {
+    const cs = S.contestStats(state.ratingHist);
+    return card(T('anContestsTitle'), cs.count
       ? h('dl', { class: 'cfm-an-dl' },
           h('dt', {}, T('anCsCount')), h('dd', {}, fmt(cs.count), h('small', {}, ` · ${T('anCsPositive', { n: cs.positive })}`)),
           h('dt', {}, T('anCsCurrent')), h('dd', {}, ratingChip(cs.current), ' ', h('small', {}, `${T('anMax')} ${cs.max}`)),
@@ -372,34 +607,185 @@
           h('dt', {}, T('anCsWorst')), h('dd', {}, h('b', { class: tone(cs.worst.d) }, signed(cs.worst.d)), h('small', {}, ` · ${cs.worst.name}`)),
           h('dt', {}, T('anCsAvg')), h('dd', {}, h('b', { class: tone(cs.avgDelta) }, signed(cs.avgDelta))),
           h('dt', {}, T('anCsLast5')), h('dd', {}, h('b', { class: tone(cs.last5) }, signed(cs.last5))))
-      : h('p', { class: 'cfm-an-empty' }, T('anNoContests'));
-
-    const upsolve = sum.upsolve.length
-      ? h('ul', { class: 'cfm-an-list' }, sum.upsolve.slice(0, 8).map((u) =>
-          h('li', {}, ratingChip(u.rating), u.url ? h('a', { href: u.url }, u.name) : h('span', {}, u.name), h('small', {}, ago(u.ts)))))
-      : h('p', { class: 'cfm-an-empty' }, T('anNoUpsolve'));
-
-    return h('div', { class: 'cfm-an-body' },
-      kpis,
-      card(T('anCalendar'), calBox, calSelect),
-      h('div', { class: 'cfm-an-grid' },
-        card(T('anByDifficulty'), diff),
-        card(T('anByMonth'), vbars(months)),
-        card(T('anRating'), ratingLine(ratingHist)),
-        card(T('anTags'), tags.length ? hbars(tags) : h('p', { class: 'cfm-an-empty' }, '—')),
-        card(T('anTrying'), trying),
-        card(T('anSuggest'), sugBox, sugTag),
-        card(T('anUpsolveTitle'), upsolve),
-        card(T('anContestsTitle'), contests),
-        card(T('anPace'), pace),
-        card(T('anLevelMonth'), lvl),
-        card(T('anCumulative'), cum),
-        card(T('anTagStrength'), tagsSW),
-        card(T('anWeekday'), week),
-        card(T('anHours'), hours),
-        card(T('anVerdicts'), hbars(verdicts, { total: sum.total })),
-        card(T('anLangs'), hbars(langs, { total: sum.total }))));
+      : empty('anNoContests'));
   }
+
+  function contestMoreCard() {
+    const c = insights().contests;
+    if (!c.count) return card(T('anCsMore'), empty('anNoContests'));
+    return card(T('anCsMore'), h('dl', { class: 'cfm-an-dl' },
+      h('dt', {}, T('anCsMedian')), h('dd', {}, h('b', { class: tone(c.medianDelta) }, signed(c.medianDelta)), h('small', {}, ` · ${T('anCsStd', { n: c.stdDelta })}`)),
+      h('dt', {}, T('anCsShare')), h('dd', {}, pct(c.positiveShare)),
+      h('dt', {}, T('anCsUpStreak')), h('dd', {}, T('anCsInRow', { n: c.bestUpStreak })),
+      h('dt', {}, T('anCsDownStreak')), h('dd', {}, T('anCsInRow', { n: c.worstDownStreak })),
+      h('dt', {}, T('anCsAvgRank')), h('dd', {}, `#${fmt(c.avgRank)}`, h('small', {}, ` · ${T('anCsWorstRank', { n: fmt(c.worstRank) })}`)),
+      h('dt', {}, T('anCsInitial')), h('dd', {}, ratingChip(c.initial))));
+  }
+
+  function projectionCard() {
+    const c = insights().contests;
+    if (!c.count) return card(T('anProjection'), empty('anNoContests'));
+    const p = c.projection;
+    const rows = [
+      h('dt', {}, T('anProjTrend')), h('dd', {}, p.perContest == null ? '—' : h('b', { class: tone(p.perContest) }, T('anPerContestV', { n: signed(p.perContest) }))),
+      h('dt', {}, T('anProjPace')), h('dd', {}, p.contestsPerMonth == null ? '—' : T('anPerMonthContests', { n: fmt1(p.contestsPerMonth) })),
+      h('dt', {}, T('anProj3m')), h('dd', {}, p.in3Months == null ? '—' : ratingChip(p.in3Months)),
+    ];
+    if (p.nextRank) {
+      rows.push(h('dt', {}, T('anProjNext')), h('dd', {},
+        T(`rank_${p.nextRank}`), h('small', {}, ` (${p.nextAt}) · `),
+        p.contestsToNext ? T('anProjIn', { n: p.contestsToNext }) : T('anProjFlat')));
+    }
+    return card(T('anProjection'), h('div', {}, h('dl', { class: 'cfm-an-dl' }, rows), h('small', {}, T('anProjNote'))));
+  }
+
+  function deltasCard() {
+    const c = insights().contests;
+    if (!c.count) return card(T('anDeltas'), empty('anNoContests'));
+    // o primeiro contest sai do zero (não é variação de verdade)
+    const last = c.deltas.filter((d) => d.old > 0).slice(-40);
+    if (!last.length) return card(T('anDeltas'), empty('anNoContests'));
+    return card(T('anDeltas'), dbars(last.map((d) => ({
+      value: d.d,
+      tip: `${d.name}: ${signed(d.d)} → ${d.rating}`,
+    }))), h('small', {}, T('anLastN', { n: last.length })));
+  }
+
+  function divisionCard() {
+    const c = insights().contests;
+    if (!c.count) return card(T('anByDivision'), empty('anNoContests'));
+    return card(T('anByDivision'), table(c.byDivision, [
+      { label: T('anDivision'), get: (x) => (x.div === 'other' ? T('anOther') : x.div) },
+      { label: T('anCsCount'), num: true, get: (x) => fmt(x.count) },
+      { label: T('anCsAvg'), num: true, get: (x) => h('b', { class: tone(x.avgDelta) }, signed(x.avgDelta)) },
+      { label: T('anMedianRank'), num: true, get: (x) => `#${fmt(x.medianRank)}` },
+    ]));
+  }
+
+  /* --- atividade --- */
+
+  function paceCard() {
+    const { sum } = state;
+    return card(T('anPace'), hbars([
+      { label: T('anPace30'), value: +sum.perDay.d30.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d30), p: T('anPace30') }) },
+      { label: T('anPace90'), value: +sum.perDay.d90.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d90), p: T('anPace90') }) },
+      { label: T('anPace365'), value: +sum.perDay.d365.toFixed(2), tip: T('anPaceTip', { n: fmt1(sum.perDay.d365), p: T('anPace365') }) },
+      { label: T('anPaceActive'), value: +sum.perDay.active30.toFixed(2), tip: T('anPaceActiveTip', { n: fmt1(sum.perDay.active30) }) },
+    ]));
+  }
+
+  function consistencyCard() {
+    const c = insights().cons;
+    const now = Date.now() / 1000;
+    const bars = vbars(c.counts.map((n, i) => {
+      const wk = new Date((now - (c.weeks - 1 - i) * 7 * DAY) * 1000);
+      const lab = wk.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      return { label: lab, value: n, tip: T('anWeekTip', { d: lab, n }) };
+    }), { height: 150, labelEvery: 6 });
+    return card(T('anConsistency'), h('div', {},
+      h('p', { class: 'cfm-an-note' }, h('b', { class: 'cfm-an-big' }, String(c.index)), ' / 100 · ',
+        T('anConsSub', { a: c.activeWeeks, w: c.weeks, n: fmt1(c.perWeek) })),
+      bars));
+  }
+
+  function periodsCard() {
+    const list = insights().periods;
+    return card(T('anPeriods'), table(list, [
+      { label: T('anPeriod'), get: (x) => T(`pe_${x.id}`) },
+      { label: T('anSubs'), num: true, get: (x) => fmt(x.subs) },
+      { label: T('anAcRate'), num: true, get: (x) => (x.subs ? pct(x.rate) : '—') },
+    ]));
+  }
+
+  function sessionsCard() {
+    const ss = insights().sessions;
+    const when = (x) => new Date(x.start * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    return card(T('anSessions'), ss.count
+      ? h('div', {}, h('dl', { class: 'cfm-an-dl' },
+          h('dt', {}, T('anSessCount')), h('dd', {}, fmt(ss.count)),
+          h('dt', {}, T('anSessAvg')), h('dd', {}, T('anMinutes', { n: ss.avgMinutes })),
+          h('dt', {}, T('anSessSolved')), h('dd', {}, fmt1(ss.avgSolved), h('small', {}, ` · ${T('anSessSubs', { n: fmt1(ss.avgSubs) })}`)),
+          ss.best ? [h('dt', {}, T('anSessBest')), h('dd', {}, T('hmSolvedN', { n: ss.best.solved }), h('small', {}, ` · ${when(ss.best)}`))] : null,
+          ss.longest ? [h('dt', {}, T('anSessLongest')), h('dd', {}, T('anMinutes', { n: Math.round((ss.longest.end - ss.longest.start) / 60) }), h('small', {}, ` · ${when(ss.longest)}`))] : null),
+        h('small', {}, T('anSessNote')))
+      : empty('anNoData'));
+  }
+
+  function weekdayCard() {
+    const { sum } = state;
+    const wd = [1, 2, 3, 4, 5, 6, 0];
+    const wdName = (d) => new Date(2026, 10, 15 + d).toLocaleDateString(undefined, { weekday: 'short' }).replace('.', '');
+    return card(T('anWeekday'), vbars(wd.map((d) => ({ label: wdName(d), value: sum.weekdaySolved[d], tip: `${wdName(d)}: ${T('hmSolvedN', { n: sum.weekdaySolved[d] })}` })), { height: 160 }));
+  }
+
+  function hoursCard() {
+    return card(T('anHours'), vbars(state.sum.hours.map((n, hr) => ({ label: `${hr}h`, value: n, tip: T('anHourTip', { h: hr, n }) })), { height: 160, labelEvery: 3 }));
+  }
+
+  const verdictName = (v) => (T(`v_${v}`) !== `v_${v}` ? T(`v_${v}`) : v.replace(/_/g, ' ').toLowerCase());
+
+  function debugCard() {
+    const d = insights().debug;
+    const dur = (sec) => (sec == null ? '—' : sec < 3600 ? T('anMinutes', { n: Math.max(1, Math.round(sec / 60)) }) : sec < DAY ? T('anHoursN', { n: fmt1(sec / 3600) }) : T('anDaysN', { n: Math.round(sec / DAY) }));
+    const before = Object.entries(d.lastBefore).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    return card(T('anDebug'), h('div', {},
+      h('dl', { class: 'cfm-an-dl' },
+        h('dt', {}, T('anDbgRetried')), h('dd', {}, fmt(d.retried)),
+        h('dt', {}, T('anDbgMedian')), h('dd', {}, dur(d.medianToAC)),
+        h('dt', {}, T('anDbgWhen')), h('dd', { class: 'wrap' }, T('anDbgWhenV', { a: d.bucket.session, b: d.bucket.day, c: d.bucket.later })),
+        h('dt', {}, T('anDbgAbandon')), h('dd', {}, pct(d.abandonRate), h('small', {}, ` · ${T('anDbgUnsolved', { n: fmt(d.unsolved) })}`))),
+      before.length
+        ? [h('h4', {}, T('anDbgBefore')), hbars(before.map(([v, n]) => ({ label: verdictName(v), value: n })))]
+        : null));
+  }
+
+  function verdictsCard() {
+    const { sum } = state;
+    const verdicts = Object.entries(sum.verdicts).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([v, value]) => ({ label: verdictName(v), value, color: v === 'OK' ? 'var(--cfm-an-ok)' : null }));
+    return card(T('anVerdicts'), hbars(verdicts, { total: sum.total }));
+  }
+
+  function languagesCard() {
+    const list = insights().langs.slice(0, 8);
+    return card(T('anLangs'), list.length
+      ? table(list, [
+          { label: T('anLang'), get: (x) => x.lang },
+          { label: T('anSubs'), num: true, get: (x) => fmt(x.subs) },
+          { label: T('anAcRate'), num: true, get: (x) => pct(x.rate) },
+          { label: T('anSolved'), num: true, get: (x) => fmt(x.solved) },
+          { label: T('anLevelAvg'), num: true, get: (x) => (x.level ? ratingChip(x.level) : '—') },
+        ])
+      : empty('anNoData'));
+  }
+
+  /* ------------------------------ abas ------------------------------ */
+
+  const grid = (...cards) => h('div', { class: 'cfm-an-grid' }, cards);
+
+  function overview() {
+    return h('div', { class: 'cfm-an-body' },
+      kpiRow(),
+      calendarCard(),
+      grid(compareCard(), recordsCard(), stagnationCard(), planCard(), tryingCard(), suggestCard(), upsolveCard(), monthsCard()));
+  }
+
+  function skillsTab() {
+    return h('div', { class: 'cfm-an-body' },
+      grid(skillsCard(), curveCard(), difficultyCard(), learningCard(), tagStrengthCard(), tagsCard(), cumulativeCard()));
+  }
+
+  function contestsTab() {
+    return h('div', { class: 'cfm-an-body' },
+      grid(card(T('anRating'), ratingLine(state.ratingHist)), contestsCard(), contestMoreCard(), projectionCard(), deltasCard(), divisionCard()));
+  }
+
+  function activityTab() {
+    return h('div', { class: 'cfm-an-body' },
+      grid(paceCard(), consistencyCard(), sessionsCard(), periodsCard(), weekdayCard(), hoursCard(), debugCard(), verdictsCard(), languagesCard()));
+  }
+
+  const SELF_TABS = { overview, skills: skillsTab, contests: contestsTab, activity: activityTab };
 
   /* ------------------------------ comparação ------------------------------ */
 
@@ -581,7 +967,7 @@
     const { info, handle } = state;
     const rating = info?.rating;
     const rank = S.rankOf(rating);
-    const tabs = [['overview', T('anOverview')], ['friends', T('anFriends')], ['org', T('anOrg')]];
+    const tabs = [['overview', T('anOverview')], ['skills', T('anTabSkills')], ['contests', T('anTabContests')], ['activity', T('anTabActivity')], ['friends', T('anFriends')], ['org', T('anOrg')]];
     return h('div', { class: 'cfm-an-head' },
       info?.titlePhoto ? h('img', { class: 'cfm-an-avatar', src: info.titlePhoto, alt: '' }) : null,
       h('div', { class: 'cfm-an-who' },
@@ -594,7 +980,7 @@
           info?.organization ? ` · ${info.organization}` : '')),
       h('nav', { class: 'cfm-an-tabs', role: 'tablist' },
         tabs.map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(state.tab === k), class: state.tab === k ? 'on' : '', onclick: () => switchTab(k) }, label))),
-      state.sum && state.tab === 'overview'
+      state.sum && SELF_TABS[state.tab]
         ? exportButtons([
             ['CSV', () => download(`${slug(handle)}-solved-${stamp()}.csv`, S.solvedCSV(state.sum), 'text/csv;charset=utf-8'), T('anExportSolvedTip')],
             ['JSON', () => download(`${slug(handle)}-analytics-${stamp()}.json`, personJSON(), 'application/json'), T('anExportJsonTip')],
@@ -606,7 +992,8 @@
   /** Tudo o que a visão geral mostra, num JSON (sem a lista crua de envios). */
   function personJSON() {
     const { handle, info, sum, ratingHist } = state;
-    const { solvedList, byDay, trying, ...rest } = sum;
+    const { solvedList, byDay, trying, times, attempted, ...rest } = sum;
+    const ins = insights();
     return JSON.stringify({
       exportedAt: new Date().toISOString(),
       source: 'Hiraku Codeforces',
@@ -619,6 +1006,19 @@
       ratingHistory: ratingHist.map((r) => ({ contestId: r.contestId, contest: r.contestName, rank: r.rank, oldRating: r.oldRating, newRating: r.newRating, date: S.dayKey(r.ratingUpdateTimeSeconds) })),
       solved: solvedList.map((p) => ({ date: S.dayKey(p.ts), problem: p.key, name: p.name, rating: p.rating, tries: p.tries, tags: p.tags })),
       tryingNow: sum.tryingNow,
+      insights: {
+        skills: ins.skills,
+        difficultyCurve: ins.curve,
+        learning: ins.learn,
+        consistency: { index: ins.cons.index, activeWeeks: ins.cons.activeWeeks, weeks: ins.cons.weeks, perWeek: ins.cons.perWeek },
+        debugging: { ...ins.debug, mostAttempted: undefined },
+        periods: ins.periods,
+        records: ins.records,
+        last30vsPrevious30: ins.cmp,
+        languages: ins.langs,
+        stagnation: ins.stag,
+        contests: { ...ins.contests, deltas: undefined },
+      },
       daily: byDay,
     }, null, 2);
   }
@@ -626,8 +1026,9 @@
   function switchTab(k) {
     state.tab = k;
     state.headBox.replaceChildren(header());
-    if (k === 'overview') state.panel.replaceChildren(overview());
-    else {
+    if (SELF_TABS[k]) {
+      if (state.sum) state.panel.replaceChildren(SELF_TABS[k]());
+    } else {
       renderCompare();
       loadGroup(k);
     }
@@ -660,9 +1061,10 @@
       } catch (e) {
         state.ratingHist = [];
       }
-      if (state && state.root === root && state.tab === 'overview') {
+      if (state && state.root === root && SELF_TABS[state.tab]) {
         headBox.replaceChildren(header());
-        panel.replaceChildren(overview());
+        state.ins = null;
+        panel.replaceChildren(SELF_TABS[state.tab]());
       }
     } catch (e) {
       panel.replaceChildren(h('p', { class: 'cfm-an-empty' }, e.message || String(e)));
@@ -712,6 +1114,7 @@
       T = t;
       if (state) state.sig = sig;
       if (repaint && state.sum) switchTab(state.tab);
+      if (!s.__ready) return;
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', ready, { once: true });
       } else {

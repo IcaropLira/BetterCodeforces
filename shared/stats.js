@@ -118,6 +118,9 @@
     const hours = new Array(24).fill(0); // envios por hora do dia
     const weekdaySolved = new Array(7).fill(0); // resolvidos por dia da semana (0 = domingo)
     const inContest = new Map(); // problemas tentados durante um contest (para o upsolve)
+    const hoursAc = new Array(24).fill(0); // envios aceitos por hora
+    const langStats = {}; // família → { subs, ac, solved, ratings: [] }
+    const times = []; // horários de todos os envios (para as sessões)
     let acSubs = 0;
 
     for (const s of ordered) {
@@ -131,14 +134,20 @@
       langs[lf] = (langs[lf] || 0) + 1;
       const when = new Date(s.creationTimeSeconds * 1000);
       hours[when.getHours()]++;
+      if (v === 'OK') hoursAc[when.getHours()]++;
+      times.push({ ts: s.creationTimeSeconds, ok: v === 'OK' });
+      const ls = (langStats[lf] ||= { subs: 0, ac: 0, solved: 0, ratings: [] });
+      ls.subs++;
+      if (v === 'OK') ls.ac++;
       const pt = s.author && s.author.participantType;
       if (pt === 'CONTESTANT' || pt === 'OUT_OF_COMPETITION' || pt === 'VIRTUAL') {
         inContest.set(key, { problem: s.problem, ts: s.creationTimeSeconds, type: pt });
       }
 
-      const a = attempts.get(key) || { problem: s.problem, n: 0, last: 0 };
+      const a = attempts.get(key) || { problem: s.problem, n: 0, last: 0, first: s.creationTimeSeconds, pre: [] };
       a.n++;
       a.last = s.creationTimeSeconds;
+      if (v !== 'OK' && !solved.has(key) && a.pre.length < 30) a.pre.push(v); // veredictos antes do 1º AC
       attempts.set(key, a);
 
       if (v === 'OK') {
@@ -156,7 +165,12 @@
             tries: a.n, // envios até o primeiro AC (inclusive)
             contestId: s.problem.contestId,
             index: s.problem.index,
+            firstTs: a.first, // primeiro envio do problema
+            pre: a.pre.slice(), // veredictos antes do AC
+            lang: lf,
           });
+          ls.solved++;
+          if (rating) ls.ratings.push(rating);
           d.solved++;
           weekdaySolved[when.getDay()]++;
           if (rating) d.ratings.push(rating);
@@ -288,7 +302,21 @@
       firstTryRate: solvedList.length ? firstTry / solvedList.length : 0,
       triesPerSolved: solvedList.length ? solvedList.reduce((x, p) => x + p.tries, 0) / solvedList.length : 0,
       hours,
+      hoursAc,
       weekdaySolved,
+      langStats,
+      times,
+      attempted: Array.from(attempts.entries()).map(([key, a]) => ({
+        key,
+        name: a.problem.name,
+        rating: typeof a.problem.rating === 'number' ? a.problem.rating : null,
+        tags: a.problem.tags || [],
+        url: problemUrl(a.problem),
+        tries: a.n,
+        first: a.first,
+        last: a.last,
+        solved: solved.has(key),
+      })),
       levelByMonth,
       cumulative,
       tagStats,
@@ -556,6 +584,370 @@
     return m ? `${m[1]}${m[2].toUpperCase()}` : null;
   }
 
+  /* =====================================================================
+   * Insights (0.7.0): "como estou indo?", "onde estou falhando?", "o que faço agora?"
+   * ===================================================================== */
+
+  const median = (arr) => {
+    if (!arr.length) return null;
+    const a = arr.slice().sort((x, y) => x - y);
+    const m = a.length >> 1;
+    return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+  };
+  const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+  /** Inclinação da regressão linear de y sobre x (mínimos quadrados). */
+  function slope(points) {
+    if (points.length < 2) return null;
+    const mx = mean(points.map((p) => p.x));
+    const my = mean(points.map((p) => p.y));
+    let num = 0;
+    let den = 0;
+    for (const p of points) {
+      num += (p.x - mx) * (p.y - my);
+      den += (p.x - mx) ** 2;
+    }
+    return den ? num / den : null;
+  }
+
+  /** Curva de aproveitamento: por faixa de rating, tentados × resolvidos. */
+  function difficultyCurve(sum) {
+    const rows = {};
+    for (const a of sum.attempted) {
+      if (!a.rating) continue;
+      const r = (rows[a.rating] ||= { rating: a.rating, attempted: 0, solved: 0 });
+      r.attempted++;
+      if (a.solved) r.solved++;
+    }
+    const list = Object.values(rows).sort((a, b) => a.rating - b.rating);
+    for (const r of list) r.rate = r.solved / r.attempted;
+    // teto: a maior faixa com pelo menos 3 tentados e ≥ 50% resolvidos
+    const ok = list.filter((r) => r.attempted >= 3 && r.rate >= 0.5);
+    const ceiling = ok.length ? ok[ok.length - 1].rating : null;
+    // onde cai abaixo de 50% (primeira faixa acima de 800 com 3+ tentados)
+    const drop = list.find((r) => r.attempted >= 3 && r.rate < 0.5);
+    return { rows: list, ceiling, dropAt: drop ? drop.rating : null };
+  }
+
+  /** Depuração: tempo até o AC, recuperação, abandono, veredicto antes do AC. */
+  function debugging(sum) {
+    const retried = sum.solvedList.filter((p) => p.tries > 1);
+    const gaps = retried.map((p) => p.ts - p.firstTs);
+    const bucket = { session: 0, day: 0, later: 0 };
+    for (const g of gaps) {
+      if (g < 3600) bucket.session++;
+      else if (g < DAY) bucket.day++;
+      else bucket.later++;
+    }
+    const lastBefore = {};
+    const recoveredAfter = {};
+    for (const p of retried) {
+      const v = p.pre[p.pre.length - 1];
+      if (v) lastBefore[v] = (lastBefore[v] || 0) + 1;
+      for (const x of new Set(p.pre)) recoveredAfter[x] = (recoveredAfter[x] || 0) + 1;
+    }
+    const attempted = sum.attempted.length;
+    const unsolved = sum.attempted.filter((a) => !a.solved).length;
+    return {
+      retried: retried.length,
+      medianToAC: median(gaps),
+      bucket,
+      cameBack: bucket.later, // voltou outro dia e resolveu
+      abandonRate: attempted ? unsolved / attempted : 0,
+      unsolved,
+      lastBefore,
+      recoveredAfter,
+      mostAttempted: sum.attempted.slice().sort((a, b) => b.tries - a.tries || b.last - a.last).slice(0, 6),
+    };
+  }
+
+  /** Nível mês a mês (mediana) e velocidade de aprendizado (pontos de dificuldade por mês). */
+  function learning(sum) {
+    const months = Object.keys(sum.perMonth);
+    const by = Object.fromEntries(months.map((m) => [m, []]));
+    for (const p of sum.solvedList) {
+      if (!p.rating) continue;
+      const m = monthKey(p.ts);
+      if (m in by) by[m].push(p.rating);
+    }
+    const medianByMonth = Object.fromEntries(months.map((m) => [m, median(by[m])]));
+    const pts = months.map((m, i) => ({ x: i, y: medianByMonth[m] })).filter((p) => p.y != null);
+    const v = pts.length >= 3 ? slope(pts) : null;
+    const best = Object.entries(medianByMonth).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1])[0];
+    return { medianByMonth, velocity: v == null ? null : Math.round(v), months: pts.length, bestMonth: best ? { month: best[0], level: best[1] } : null };
+  }
+
+  /** Regularidade nas últimas `weeks` semanas: índice 0–100, semanas ativas, média. */
+  function consistency(sum, now = Date.now() / 1000, weeks = 26) {
+    const counts = new Array(weeks).fill(0);
+    for (const p of sum.solvedList) {
+      const w = Math.floor((now - p.ts) / (7 * DAY));
+      if (w >= 0 && w < weeks) counts[weeks - 1 - w]++;
+    }
+    const active = counts.filter((c) => c > 0).length;
+    const m = mean(counts) || 0;
+    const sd = Math.sqrt(mean(counts.map((c) => (c - m) ** 2)) || 0);
+    const cv = m ? sd / m : 0;
+    const index = Math.round(100 * (active / weeks) * (1 / (1 + cv)));
+    return { index, activeWeeks: active, weeks, perWeek: m, counts };
+  }
+
+  /** Atividade por período do dia: madrugada, manhã, tarde, noite. */
+  function periods(sum) {
+    const P = [['night', 0, 6], ['morning', 6, 12], ['afternoon', 12, 18], ['evening', 18, 24]];
+    return P.map(([id, a, b]) => {
+      let subs = 0;
+      let ac = 0;
+      for (let h = a; h < b; h++) {
+        subs += sum.hours[h];
+        ac += sum.hoursAc[h];
+      }
+      return { id, subs, ac, rate: subs ? ac / subs : 0 };
+    });
+  }
+
+  /**
+   * Sessões de estudo: envios separados por mais de `gap` segundos começam outra sessão.
+   * Considera só as que começaram depois de `since`.
+   */
+  function sessions(sum, { gap = 45 * 60, since = 0 } = {}) {
+    const out = [];
+    let cur = null;
+    const solvedAt = new Map(sum.solvedList.map((p) => [p.ts, true]));
+    for (const t of sum.times) {
+      if (!cur || t.ts - cur.end > gap) {
+        cur = { start: t.ts, end: t.ts, subs: 0, solved: 0 };
+        out.push(cur);
+      }
+      cur.end = t.ts;
+      cur.subs++;
+      if (t.ok && solvedAt.has(t.ts)) cur.solved++;
+    }
+    const list = out.filter((x) => x.start >= since);
+    const dur = list.map((x) => x.end - x.start);
+    const best = list.slice().sort((a, b) => b.solved - a.solved || b.subs - a.subs)[0] || null;
+    return {
+      count: list.length,
+      avgMinutes: dur.length ? Math.round(mean(dur) / 60) : 0,
+      avgSolved: list.length ? mean(list.map((x) => x.solved)) : 0,
+      avgSubs: list.length ? mean(list.map((x) => x.subs)) : 0,
+      best,
+      longest: list.slice().sort((a, b) => b.end - b.start - (a.end - a.start))[0] || null,
+    };
+  }
+
+  /** Recordes pessoais. */
+  function records(sum) {
+    const days = Object.entries(sum.byDay).filter(([, d]) => d.solved > 0);
+    const bestDay = days.sort((a, b) => b[1].solved - a[1].solved)[0];
+    const byMonth = {};
+    for (const p of sum.solvedList) {
+      const m = monthKey(p.ts);
+      byMonth[m] = (byMonth[m] || 0) + 1;
+    }
+    const bestMonth = Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0];
+    const hardest = sum.solvedList.filter((p) => p.rating).sort((a, b) => b.rating - a.rating || a.ts - b.ts)[0];
+    const first = sum.solvedList.slice().sort((a, b) => a.ts - b.ts)[0];
+    return {
+      bestDay: bestDay ? { date: bestDay[0], n: bestDay[1].solved } : null,
+      bestMonth: bestMonth ? { month: bestMonth[0], n: bestMonth[1] } : null,
+      hardest: hardest ? { rating: hardest.rating, name: hardest.name, url: hardest.url, date: dayKey(hardest.ts) } : null,
+      longestStreak: sum.longestStreak,
+      firstSolved: first ? dayKey(first.ts) : null,
+    };
+  }
+
+  /** Últimos `days` dias × os `days` anteriores. */
+  function comparePeriods(sum, now = Date.now() / 1000, days = 30) {
+    const win = (from, to) => {
+      const solved = sum.solvedList.filter((p) => p.ts >= from && p.ts < to);
+      const subs = sum.times.filter((t) => t.ts >= from && t.ts < to);
+      const rated = solved.filter((p) => p.rating).map((p) => p.rating);
+      const active = new Set(subs.map((t) => dayKey(t.ts))).size;
+      return {
+        solved: solved.length,
+        level: rated.length ? Math.round(mean(rated)) : null,
+        acRate: subs.length ? subs.filter((t) => t.ok).length / subs.length : null,
+        activeDays: active,
+        firstTry: solved.length ? solved.filter((p) => p.tries === 1).length / solved.length : null,
+        hardest: rated.length ? Math.max(...rated) : null,
+      };
+    };
+    return { days, current: win(now - days * DAY, now + 1), previous: win(now - 2 * days * DAY, now - days * DAY) };
+  }
+
+  /** Linguagens: envios, aceitação, resolvidos e dificuldade média. */
+  function languages(sum) {
+    return Object.entries(sum.langStats)
+      .map(([lang, x]) => ({ lang, subs: x.subs, ac: x.ac, rate: x.subs ? x.ac / x.subs : 0, solved: x.solved, level: x.ratings.length ? Math.round(mean(x.ratings)) : null }))
+      .sort((a, b) => b.subs - a.subs);
+  }
+
+  /* ----------------------- habilidades (radar e diagnóstico) ----------------------- */
+
+  const SKILLS = {
+    dp: ['dp'],
+    graphs: ['graphs', 'dfs and similar', 'shortest paths', 'graph matchings', 'flows'],
+    trees: ['trees'],
+    greedy: ['greedy'],
+    math: ['math', 'number theory', 'combinatorics', 'probabilities', 'matrices', 'fft', 'chinese remainder theorem'],
+    ds: ['data structures', 'dsu'],
+    strings: ['strings', 'hashing', 'string suffix structures'],
+    search: ['binary search', 'two pointers', 'ternary search', 'sortings'],
+    constructive: ['constructive algorithms', 'interactive', 'games'],
+    impl: ['implementation', 'brute force'],
+    bitmasks: ['bitmasks'],
+    geometry: ['geometry'],
+  };
+
+  /**
+   * Domínio estimado por área (0–100). Considera aproveitamento (com suavização para
+   * amostras pequenas), dificuldade dos resolvidos em relação ao seu nível e volume:
+   * resolver 2 problemas de DP não é dominar DP.
+   */
+  function skills(sum) {
+    const level = sum.avgRecent || sum.maxRating || 1200;
+    const out = [];
+    for (const [id, tags] of Object.entries(SKILLS)) {
+      const set = new Set(tags);
+      const att = sum.attempted.filter((a) => a.tags.some((t) => set.has(t)));
+      const sol = att.filter((a) => a.solved);
+      const ratings = sol.filter((a) => a.rating).map((a) => a.rating);
+      const avgR = ratings.length ? Math.round(mean(ratings)) : null;
+      const rate = (sol.length + 1) / (att.length + 2); // Laplace
+      const diff = avgR ? Math.min(1, avgR / (level + 100)) : 0.5;
+      const volume = 1 - Math.exp(-sol.length / 6);
+      const score = Math.round(100 * rate * (0.55 + 0.45 * diff) * volume);
+      const rawRate = att.length ? sol.length / att.length : 0;
+      let status = 'developing';
+      if (att.length < 4) status = 'nodata';
+      else if (score >= 60) status = 'strong';
+      else if (rawRate < 0.5 || score < 30) status = 'weak';
+      out.push({ id, attempted: att.length, solved: sol.length, rate: rawRate, level: avgR, score, status });
+    }
+    return out;
+  }
+
+  /** Sinais de estagnação, cada um com o dado que o sustenta. */
+  function stagnation(sum, hist, now = Date.now() / 1000) {
+    const flags = [];
+    const cs = contestStats(hist);
+    if (cs.count >= 5 && cs.last5 <= 0) flags.push({ id: 'rating', n: cs.last5 });
+    const lr = learning(sum);
+    if (lr.velocity != null && lr.months >= 4 && lr.velocity <= 0) flags.push({ id: 'level', n: lr.velocity });
+    const cmp = comparePeriods(sum, now, 30);
+    if (cmp.previous.solved >= 6 && cmp.current.solved < cmp.previous.solved * 0.5) flags.push({ id: 'volume', n: cmp.current.solved, m: cmp.previous.solved });
+    const recent = sum.solvedList.filter((p) => p.ts >= now - 30 * DAY);
+    if (recent.length >= 8) {
+      const c = {};
+      for (const p of recent) for (const t of p.tags) c[t] = (c[t] || 0) + 1;
+      const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      const share = top.reduce((a, [, n]) => a + n, 0) / recent.reduce((a, p) => a + Math.max(1, p.tags.length), 0);
+      if (share > 0.6) flags.push({ id: 'tags', tags: top.map(([t]) => t) });
+    }
+    if (cmp.previous.level && cmp.current.level && cmp.current.level < cmp.previous.level - 150) flags.push({ id: 'easier', n: cmp.current.level, m: cmp.previous.level });
+    return flags;
+  }
+
+  /** Plano de treino: faixa-alvo, áreas de foco, meta diária e problemas sugeridos. */
+  function trainingPlan(sum, problems = [], stats = [], { count = 6 } = {}) {
+    const curve = difficultyCurve(sum);
+    const base = curve.ceiling || sum.avgRecent || sum.maxRating || 900;
+    const target = Math.max(800, Math.min(3500, Math.round(base / 100) * 100 + 100));
+    const sk = skills(sum);
+    const core = ['dp', 'graphs', 'greedy', 'math', 'ds', 'search', 'constructive'];
+    let focus = sk.filter((x) => x.status === 'weak').sort((a, b) => a.score - b.score).map((x) => x.id);
+    if (focus.length < 2) {
+      const least = sk.filter((x) => core.includes(x.id) && !focus.includes(x.id)).sort((a, b) => a.attempted - b.attempted).map((x) => x.id);
+      focus = focus.concat(least).slice(0, 2);
+    }
+    focus = focus.slice(0, 2);
+    const daily = Math.max(1, Math.ceil((sum.perDay.d30 || 0) * 1.25));
+    const done = new Set(sum.attempted.map((a) => a.key));
+    const solvedCount = new Map((stats || []).map((x) => [`${x.contestId}${x.index}`, x.solvedCount]));
+    const tagset = new Set(focus.flatMap((f) => SKILLS[f]));
+    const picks = (problems || [])
+      .filter((p) => p.rating >= target - 100 && p.rating <= target + 100 && !done.has(problemKey(p)))
+      .filter((p) => !(p.tags || []).includes('*special') && (p.tags || []).some((t) => tagset.has(t)))
+      .map((p) => ({ p, n: solvedCount.get(problemKey(p)) || 0 }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, count)
+      .map(({ p, n }) => ({ name: p.name, rating: p.rating, url: problemUrl(p), tags: p.tags || [], solvedBy: n, key: problemKey(p), skill: focus.find((f) => (p.tags || []).some((t) => SKILLS[f].includes(t))) }));
+    return { target, focus, daily, weekly: daily * 7, upsolve: sum.upsolve.length, picks };
+  }
+
+  /* ------------------------------ contests ------------------------------ */
+
+  function division(name) {
+    const n = String(name || '');
+    if (/educational/i.test(n)) return 'Educational';
+    if (/div\.?\s*1\s*\+\s*div\.?\s*2|div\.?\s*1\s*\+\s*2/i.test(n)) return 'Div. 1+2';
+    if (/global/i.test(n)) return 'Global';
+    const m = /div\.?\s*([1-4])/i.exec(n);
+    if (m) return `Div. ${m[1]}`;
+    return 'other';
+  }
+
+  /** Mais números de contests: mediana, desvio, sequências, por divisão e projeção. */
+  function contestInsights(hist, now = Date.now() / 1000) {
+    const h = Array.isArray(hist) ? hist : [];
+    if (!h.length) return { count: 0 };
+    const deltas = h.map((r) => r.newRating - r.oldRating);
+    const m = mean(deltas);
+    const sd = Math.sqrt(mean(deltas.map((d) => (d - m) ** 2)));
+    let up = 0;
+    let down = 0;
+    let bestUp = 0;
+    let worstDown = 0;
+    for (const d of deltas) {
+      up = d > 0 ? up + 1 : 0;
+      down = d < 0 ? down + 1 : 0;
+      bestUp = Math.max(bestUp, up);
+      worstDown = Math.max(worstDown, down);
+    }
+    const div = {};
+    for (const r of h) {
+      const k = division(r.contestName);
+      const x = (div[k] ||= { div: k, count: 0, sum: 0, ranks: [] });
+      x.count++;
+      x.sum += r.newRating - r.oldRating;
+      x.ranks.push(r.rank);
+    }
+    const byDivision = Object.values(div).map((x) => ({ div: x.div, count: x.count, avgDelta: Math.round(x.sum / x.count), medianRank: median(x.ranks) })).sort((a, b) => b.count - a.count);
+
+    // projeção: tendência dos últimos 10 contests (estimativa estatística, não previsão oficial)
+    const recent = h.slice(-10);
+    const per = recent.length >= 4 ? slope(recent.map((r, i) => ({ x: i, y: r.newRating }))) : null;
+    const current = h[h.length - 1].newRating;
+    const rank = rankOf(current);
+    const next = RANKS.find((r) => r.min > current) || null;
+    const span = h.slice(-12);
+    const months = span.length >= 2 ? Math.max(1, (span[span.length - 1].ratingUpdateTimeSeconds - span[0].ratingUpdateTimeSeconds) / (30 * DAY)) : null;
+    const perMonth = months ? (span.length - 1) / months : null;
+    const toNext = per && per > 1 && next ? Math.ceil((next.min - current) / per) : null;
+    return {
+      count: h.length,
+      initial: h[0].newRating,
+      medianDelta: median(deltas),
+      stdDelta: Math.round(sd),
+      bestUpStreak: bestUp,
+      worstDownStreak: worstDown,
+      positiveShare: deltas.filter((d) => d > 0).length / deltas.length,
+      avgRank: Math.round(mean(h.map((r) => r.rank))),
+      worstRank: Math.max(...h.map((r) => r.rank)),
+      byDivision,
+      deltas: h.map((r) => ({ d: r.newRating - r.oldRating, old: r.oldRating, name: r.contestName, rating: r.newRating, ts: r.ratingUpdateTimeSeconds })),
+      projection: {
+        perContest: per == null ? null : Math.round(per * 10) / 10,
+        contestsPerMonth: perMonth == null ? null : Math.round(perMonth * 10) / 10,
+        in3Months: per != null && perMonth != null ? Math.round(current + per * perMonth * 3) : null,
+        nextRank: next ? next.key : null,
+        nextAt: next ? next.min : null,
+        contestsToNext: toNext,
+        rank: rank ? rank.key : null,
+      },
+    };
+  }
+
   return {
     DAY,
     RANKS,
@@ -584,5 +976,22 @@
     groupCSV,
     solvedIndex,
     problemKeyFromPath,
+    median,
+    slope,
+    difficultyCurve,
+    debugging,
+    learning,
+    consistency,
+    periods,
+    sessions,
+    records,
+    comparePeriods,
+    languages,
+    SKILLS,
+    skills,
+    stagnation,
+    trainingPlan,
+    division,
+    contestInsights,
   };
 });

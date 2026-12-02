@@ -14,7 +14,9 @@ A **Chrome and Firefox** extension that gives [Codeforces](https://codeforces.co
 ## Features
 
 **Look**
-- Light, dark or automatic theme with your own accent color, font and statement text size.
+- **14 interface styles**, from the untouched *Codeforces original* and a *Refined classic* to *Hiraku (modern)*, *Compact*, *Minimal*, *Soft*, *Glass*, *Terminal*, *Retro CRT*, *Windows 95*, *Brutalist*, *Swiss*, *Academic* and *Cyberpunk*, with a live preview in the popup.
+- **21 color palettes** (Dracula, Nord, Gruvbox, Catppuccin, Solarized, Tokyo Night, GitHub, high contrast…), each in light and dark, with checked text contrast. Light, dark or automatic theme, your own accent color, and *copy / paste look* to share a combination.
+- **Bundled fonts** for text (Inter, IBM Plex Sans, Atkinson Hyperlegible, Lexend, Nunito, Space Grotesk, Source Serif…) and code (JetBrains Mono, Fira Code, IBM Plex Mono), plus statement text size.
 - Redesigned problem pages (readable statement, tidy sample tests with copy buttons), cards, tables, menus and forms.
 - **Contrast engine for dark mode:** Codeforces has hundreds of hand-colored elements (white boxes, black text, navy links, light icons). Besides the stylesheet, a small script inspects the *computed* colors and fixes whatever is still unreadable, keeping rating colors recognizable.
 - Interface in English and Portuguese.
@@ -22,7 +24,7 @@ A **Chrome and Firefox** extension that gives [Codeforces](https://codeforces.co
 **Quality of life**
 - **College standings:** on any standings page, filter by handle/team or switch to *My institution* — every participant from your Codeforces organization with their position inside it and overall (regular contests); on gyms/groups it filters the open page.
 - **Profile heatmap with modes:** color the green squares by problems solved, submissions, or the hardest / average difficulty of each day.
-- **Hiraku Analytics** (`/profile/<handle>#hiraku`, "Analytics" in the top menu): your numbers and charts (difficulty, months, rating, tags, verdicts, languages, streaks), what you are trying now, what to solve next, and a side-by-side comparison with your friends and your institution.
+- **Hiraku Analytics** (`/profile/<handle>#hiraku`, "Analytics" in the top menu): your numbers and charts (difficulty, months, rating, tags, verdicts, languages, streaks), a skill radar, difficulty curve and ceiling, learning speed, training plan, plateau signals, contest insights with a rating projection, consistency and study sessions, what you are trying now, what to solve next, and a side-by-side comparison with your friends and your institution.
 - **People you know on every problem:** a sidebar box with your status and the friends / institution members who solved or tried it.
 - **Export** a person's solved problems or a whole group comparison as CSV or JSON.
 - **Anti-spoiler:** blur tags and difficulty until you hover.

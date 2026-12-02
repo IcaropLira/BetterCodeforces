@@ -15,7 +15,37 @@
     : { matches: false, addEventListener() {} };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  let settings = { ...D };
+  const PAL = globalThis.CFM_PALETTES;
+  const LOOKS = globalThis.CFM_LOOKS;
+
+  // Cópia síncrona das configurações (localStorage do codeforces.com): no document_start
+  // o storage da extensão ainda não respondeu, e aplicar os padrões fazia a página piscar
+  // (tema errado por alguns ms, caixas que deviam estar desligadas aparecendo e sumindo).
+  // Nunca guarda chaves de API.
+  const BOOT_KEY = 'hiraku:boot';
+  const SECRET = /key|token|secret/i;
+  function readBoot() {
+    try {
+      const v = JSON.parse(localStorage.getItem(BOOT_KEY) || 'null');
+      return v && typeof v === 'object' ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function writeBoot(s) {
+    try {
+      const out = {};
+      for (const k of Object.keys(D)) if (!SECRET.test(k)) out[k] = s[k];
+      localStorage.setItem(BOOT_KEY, JSON.stringify(out));
+    } catch (e) {
+      /* modo privado / cota: segue sem cópia */
+    }
+  }
+
+  const boot = readBoot();
+  // __ready: as configurações são as reais (da cópia ou do storage), não só os padrões.
+  // Os recursos (caixa de quem resolveu, heatmap…) só agem com __ready.
+  let settings = { ...D, ...(boot || {}), __ready: !!boot };
   let T = I18N.make(settings.uiLang);
 
   /* ===================================================================
@@ -36,13 +66,42 @@
     return lum > 0.62 ? '#111827' : '#ffffff';
   }
 
+  // @font-face só das fontes em uso (arquivos em fonts/, web_accessible_resources)
+  let fontsKey = '';
+  function syncFonts(ids) {
+    const key = ids.join('|');
+    if (key === fontsKey || !LOOKS) return;
+    fontsKey = key;
+    let el = document.getElementById('cfm-fonts');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'cfm-fonts';
+      (document.head || html).appendChild(el);
+    }
+    el.textContent = LOOKS.fontFaceCSS(ids, (path) => ext.runtime.getURL(path));
+  }
+
   function applySettings() {
     const s = settings;
-    html.setAttribute('data-cfm', s.enabled ? 'on' : 'off');
-    html.setAttribute('data-cfm-theme', s.theme === 'auto' ? (mq.matches ? 'dark' : 'light') : s.theme);
-    html.style.setProperty('--cfm-accent', s.accent);
-    html.style.setProperty('--cfm-on-accent', onAccent(s.accent));
-    html.style.setProperty('--cfm-font', FONTS[s.font] || FONTS.system);
+    const dark = s.theme === 'auto' ? mq.matches : s.theme === 'dark';
+    const style = LOOKS && LOOKS.STYLES[s.style] ? s.style : 'hiraku';
+    // "Codeforces original" no claro = o site intocado (só os recursos da extensão)
+    const visualOn = s.enabled && !(style === 'original' && !dark);
+    html.setAttribute('data-cfm', visualOn ? 'on' : 'off');
+    html.setAttribute('data-cfm-theme', dark ? 'dark' : 'light');
+    html.setAttribute('data-cfm-style', style);
+    html.setAttribute('data-cfm-palette', s.palette || 'hiraku');
+    if (PAL) {
+      for (const [k, v] of Object.entries(PAL.tokens(s.palette, dark, s.accent))) html.style.setProperty(k, v);
+    } else {
+      html.style.setProperty('--cfm-accent', s.accent || '#ee3d8b');
+      html.style.setProperty('--cfm-on-accent', onAccent(s.accent || '#ee3d8b'));
+    }
+    const ui = (LOOKS && LOOKS.FONTS[s.font]) || null;
+    const code = (LOOKS && LOOKS.FONTS[s.codeFont]) || null;
+    html.style.setProperty('--cfm-font', ui ? ui.stack : FONTS[s.font] || FONTS.system);
+    html.style.setProperty('--cfm-mono', code ? code.stack : FONTS.mono);
+    syncFonts([s.font, s.codeFont].filter(Boolean));
     html.style.setProperty('--cfm-statement-size', `${Number(s.fontSize) || 16}px`);
     T = I18N.make(s.uiLang);
     // qualidade de vida: valem mesmo com o visual desligado
@@ -60,6 +119,7 @@
   let enginesOn = false;
   function syncEngines() {
     const dark = settings.enabled && html.getAttribute('data-cfm-theme') === 'dark';
+    if (dark && enginesOn) globalThis.CFM_BRAND?.refresh?.(); // paleta trocada: nova cor da logo
     if (dark === enginesOn) return;
     enginesOn = dark;
     const engines = [globalThis.CFM_CONTRAST, globalThis.CFM_BRAND, globalThis.CFM_ICONS];
@@ -78,19 +138,27 @@
 
   async function loadSettings() {
     try {
-      settings = { ...D, ...(await ext.storage.local.get(D)) };
+      settings = { ...D, ...(await ext.storage.local.get(D)), __ready: true };
     } catch (e) {
-      /* usa os padrões */
+      settings = { ...settings, __ready: true }; // usa o que tiver
     }
+    writeBoot(settings);
     applySettings();
   }
 
-  applySettings(); // padrões já no document_start, evita "piscar"
+  applySettings(); // já no document_start, com a cópia síncrona: sem "piscar"
   const settingsReady = loadSettings();
 
   ext.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    for (const k of Object.keys(changes)) if (k in D) settings[k] = changes[k].newValue ?? D[k];
+    let touched = false;
+    for (const k of Object.keys(changes)) {
+      if (!(k in D)) continue; // caches do analytics etc. não mexem no visual
+      settings[k] = changes[k].newValue ?? D[k];
+      touched = true;
+    }
+    if (!touched) return;
+    writeBoot(settings);
     applySettings();
     refreshToolbar();
   });
